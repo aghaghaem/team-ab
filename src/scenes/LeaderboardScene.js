@@ -9,11 +9,12 @@ import {
   paintSky,
   panel,
   showToast,
+  confirmCard,
   toPersian
 } from '../ui/ui.js';
 import { TEAMS } from '../game/teams.js';
-import { loadMatches, streakPlace } from '../game/match.js';
-import { loadWins } from '../game/wins.js';
+import { loadMatches, streakPlace, clearMatch } from '../game/match.js';
+import { loadWins, clearWins } from '../game/wins.js';
 import { loadNames } from '../game/names.js';
 import { persianDate, persianMonth } from '../game/date.js';
 import { todayKey } from '../game/challenge.js';
@@ -53,14 +54,34 @@ export class LeaderboardScene extends Phaser.Scene {
     this.build();
   }
 
-  // Enter and Escape leave the table; S saves it as a picture.
+  // Enter and Escape leave the table; S saves it as a picture and D asks about
+  // taking the saved matches away.
   handleKey(event) {
     if (event.key === 'Enter' || event.key === 'Escape') this.leave();
     else if (event.key.toLowerCase() === 's') this.saveTable();
+    else if (event.key.toLowerCase() === 'd') this.askClear();
   }
 
   leave() {
     this.scene.start('Teacher', { from: this.from });
+  }
+
+  // Asks first: every saved match and the wins of the teams go only when the
+  // teacher says yes, and nothing changes when the card is closed otherwise.
+  askClear() {
+    confirmCard(
+      this,
+      'همهٔ مسابقه‌ها پاک شوند؟',
+      () => {
+        clearMatch();
+        clearWins();
+        this.matches = loadMatches();
+        this.wins = loadWins();
+        this.build();
+        showToast(this, 'همهٔ مسابقه‌ها پاک شد');
+      },
+      { yesText: 'پاک شوند', noText: 'نه، بمانند' }
+    );
   }
 
   // The team with the most wins of the matches played in this Persian month,
@@ -111,8 +132,9 @@ export class LeaderboardScene extends Phaser.Scene {
 
     this.paintCard(card, DESIGN_W, DESIGN_H);
 
-    // --- the way to the map, and the picture of the table ---
-    const buttonWidth = (DESIGN_W - 70) / 2;
+    // --- the map, the picture of the table and taking the matches away ---
+    const buttonWidth = (DESIGN_W - 48) / 3;
+    const buttonPitch = buttonWidth + 8;
     const buttonY = DESIGN_H / 2 - 44;
 
     const toMap = makeButton(this, {
@@ -121,10 +143,10 @@ export class LeaderboardScene extends Phaser.Scene {
       radius: 23,
       text: 'برو به نقشه',
       bg: COLORS.teal,
-      size: 14,
+      size: 11,
       onTap: () => this.scene.start('Map')
     });
-    toMap.setPosition((buttonWidth + 10) / 2, buttonY);
+    toMap.setPosition(buttonPitch, buttonY);
     card.add(toMap);
 
     const save = makeButton(this, {
@@ -134,11 +156,24 @@ export class LeaderboardScene extends Phaser.Scene {
       text: 'ذخیرهٔ جدول',
       bg: COLORS.white,
       fg: COLORS.deep,
-      size: 12,
+      size: 10,
       onTap: () => this.saveTable()
     });
-    save.setPosition(-(buttonWidth + 10) / 2, buttonY);
+    save.setPosition(0, buttonY);
     card.add(save);
+
+    const clear = makeButton(this, {
+      width: buttonWidth,
+      height: 46,
+      radius: 23,
+      text: 'پاک کردن مسابقه‌ها',
+      bg: COLORS.white,
+      fg: COLORS.red,
+      size: 9,
+      onTap: () => this.askClear()
+    });
+    clear.setPosition(-buttonPitch, buttonY);
+    card.add(clear);
 
     // --- the chart of the three teams, and the records of the class ---
     const lowerWidth = (DESIGN_W - 70) / 2;
