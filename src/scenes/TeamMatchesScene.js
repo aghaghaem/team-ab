@@ -18,7 +18,7 @@ import { loadWins } from '../game/wins.js';
 import { persianDate } from '../game/date.js';
 
 const DESIGN_W = 380;
-const DESIGN_H = 434;
+const DESIGN_H = 456;
 
 const GOLD = 0xf2b93b;
 
@@ -107,7 +107,7 @@ export class TeamMatchesScene extends Phaser.Scene {
     this.paintCard(card, DESIGN_W, DESIGN_H);
 
     // --- the scores of the three teams of one row, under the list ---
-    this.words = this.add.container(0, DESIGN_H / 2 - 88);
+    this.words = this.add.container(0, DESIGN_H / 2 - 84);
     this.words.setAlpha(0);
     card.add(this.words);
 
@@ -250,7 +250,7 @@ export class TeamMatchesScene extends Phaser.Scene {
         0
       );
 
-      const symbol = this.add.image(cardWidth / 2 - 26, cardHeight / 2 - 112, 'icon-droplet');
+      const symbol = this.add.image(cardWidth / 2 - 26, cardHeight / 2 - 122, 'icon-droplet');
       symbol.setDisplaySize(14, 14);
       symbol.setTint(champion.color);
       card.add(symbol);
@@ -264,8 +264,36 @@ export class TeamMatchesScene extends Phaser.Scene {
           bold: true
         }
       ).setOrigin(1, 0.5);
-      line.setPosition(cardWidth / 2 - 38, cardHeight / 2 - 112);
+      line.setPosition(cardWidth / 2 - 38, cardHeight / 2 - 122);
       card.add(line);
+
+      // --- the best score of the champion team, beside the total ---
+      const best = rows.reduce(
+        (found, match) => {
+          const drops = match.teams[place] ? match.teams[place].drops : 0;
+          return drops > found.drops ? { drops, date: match.date } : found;
+        },
+        { drops: -1, date: '' }
+      );
+
+      if (best.drops >= 0) {
+        const cup = this.add.image(cardWidth / 2 - 26, cardHeight / 2 - 104, 'icon-trophy');
+        cup.setDisplaySize(14, 14);
+        cup.setTint(GOLD);
+        card.add(cup);
+
+        const score = label(
+          this,
+          `بهترین: ${toPersian(best.drops)} قطره · ${persianDate(best.date)}`,
+          {
+            size: 10,
+            color: champion.color,
+            bold: true
+          }
+        ).setOrigin(1, 0.5);
+        score.setPosition(cardWidth / 2 - 38, cardHeight / 2 - 104);
+        card.add(score);
+      }
     }
 
     const signature = label(this, 'GH.MORADI', {
