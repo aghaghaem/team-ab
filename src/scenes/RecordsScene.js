@@ -9,6 +9,7 @@ import {
   makeButton,
   paintSky,
   panel,
+  showToast,
   toPersian
 } from '../ui/ui.js';
 import { TEAMS } from '../game/teams.js';
@@ -29,6 +30,7 @@ export class RecordsScene extends Phaser.Scene {
     this.from = (data && data.from) || 'Map';
     this.matches = loadMatches();
     this.names = loadNames();
+    this.saving = false;
   }
 
   create() {
@@ -47,9 +49,10 @@ export class RecordsScene extends Phaser.Scene {
     this.build();
   }
 
-  // Enter and Escape go back to the class table.
+  // Enter and Escape go back to the class table; S saves the card.
   handleKey(event) {
     if (event.key === 'Enter' || event.key === 'Escape') this.leave();
+    else if (event.key.toLowerCase() === 's') this.saveCard();
   }
 
   leave() {
@@ -87,18 +90,34 @@ export class RecordsScene extends Phaser.Scene {
 
     this.paintCard(card, DESIGN_W, DESIGN_H);
 
-    // --- the way to the map ---
+    // --- the way to the map, and the picture of the card ---
+    const buttonWidth = (DESIGN_W - 70) / 2;
+    const buttonY = DESIGN_H / 2 - 44;
+
     const toMap = makeButton(this, {
-      width: DESIGN_W - 100,
+      width: buttonWidth,
       height: 46,
       radius: 23,
       text: 'برو به نقشه',
       bg: COLORS.teal,
-      size: 14,
+      size: 13,
       onTap: () => this.scene.start('Map')
     });
-    toMap.setPosition(0, DESIGN_H / 2 - 44);
+    toMap.setPosition((buttonWidth + 10) / 2, buttonY);
     card.add(toMap);
+
+    const save = makeButton(this, {
+      width: buttonWidth,
+      height: 46,
+      radius: 23,
+      text: 'ذخیرهٔ رکوردها',
+      bg: COLORS.white,
+      fg: COLORS.deep,
+      size: 12,
+      onTap: () => this.saveCard()
+    });
+    save.setPosition(-(buttonWidth + 10) / 2, buttonY);
+    card.add(save);
   }
 
   // The records of the class, each with the symbol of its own kind, the colour
@@ -278,5 +297,104 @@ export class RecordsScene extends Phaser.Scene {
     }).setOrigin(0, 0.5);
     signature.setPosition(-cardWidth / 2 + 16, cardHeight / 2 - 14);
     card.add(signature);
+  }
+
+  // Puts the whole card into one picture and hands it to the device, so the
+  // teacher can keep it or print it.
+  saveCard() {
+    if (this.saving) return;
+    this.saving = true;
+
+    const shot = this.add.renderTexture(0, 0, DESIGN_W, DESIGN_H);
+    shot.setOrigin(0, 0);
+    shot.setVisible(false);
+
+    // A copy of the card at its own size, off screen, drawn into the picture.
+    const copy = this.add.container(-4000, -4000);
+    copy.add(panel(this, DESIGN_W, DESIGN_H, 28, COLORS.paper, 1));
+    this.paintCard(copy, DESIGN_W, DESIGN_H);
+
+    shot.capture(copy, {
+      x: DESIGN_W / 2,
+      y: DESIGN_H / 2,
+      scale: 1,
+      transform: 'local'
+    });
+    shot.render();
+    copy.destroy(true);
+
+    shot.snapshot((image) => {
+      shot.destroy();
+      this.saving = false;
+
+      if (!image) {
+        showToast(this, 'این دستگاه اجازه نمی‌دهد رکوردها ذخیره شود.');
+        return;
+      }
+      this.sharePicture(image);
+    });
+  }
+
+  sharePicture(image) {
+    // The picture can still be decoding, so it is drawn once it is ready.
+    if (!image.complete) {
+      image.onload = () => this.sharePicture(image);
+      image.onerror = () => showToast(this, 'رکوردها ذخیره نشد؛ دوباره امتحان کن.');
+      return;
+    }
+
+    // Twice the size, so the picture is sharp when it is printed or sent.
+    const scale = 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width * scale;
+    canvas.height = image.height * scale;
+
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    const dataUrl = canvas.toDataURL('image/png');
+    const name = 'رکوردهای-کلاس.png';
+    const file = this.dataUrlToFile(dataUrl, name);
+
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator
+        .share({ files: [file], title: 'رکوردهای کلاس' })
+        .then(() => showToast(this, 'رکوردها ذخیره شد'))
+        .catch(() => showToast(this, 'رکوردها ذخیره نشد؛ دوباره امتحان کن.'));
+      return;
+    }
+
+    // No picture sheet on this device: the picture is offered as a download.
+    try {
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast(this, 'رکوردها ذخیره شد');
+    } catch (error) {
+      showToast(this, 'این دستگاه اجازه نمی‌دهد رکوردها ذخیره شود.');
+    }
+  }
+
+  dataUrlToFile(dataUrl, name) {
+    if (typeof File !== 'function') return null;
+
+    try {
+      const parts = dataUrl.split(',');
+      const mime = parts[0].match(/:(.*?);/)[1];
+      const binary = window.atob(parts[1]);
+      const bytes = new Uint8Array(binary.length);
+
+      for (let index = 0; index < binary.length; index++) {
+        bytes[index] = binary.charCodeAt(index);
+      }
+      return new File([bytes], name, { type: mime });
+    } catch (error) {
+      return null;
+    }
   }
 }
