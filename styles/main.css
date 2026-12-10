@@ -3,16 +3,18 @@
      follow the system too. */
   color-scheme: light dark;
 
-  --bg: #f4f4f7;
-  --fg: #14161c;
-  --muted: #6b6f7a;
+  /* The game paints its own water-blue backdrop; this is the page colour
+     behind the canvas while it starts. */
+  --bg: #eaf9ff;
+  --fg: #13314a;
+  --muted: #5d7c8e;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #10131a;
-    --fg: #f2f4f8;
-    --muted: #9aa0ad;
+    --bg: #eaf9ff;
+    --fg: #13314a;
+    --muted: #5d7c8e;
   }
 }
 
@@ -34,6 +36,13 @@ body {
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* The night mode keeps the page behind the game dark, so no bright edge shows
+   around the picture. */
+html.night,
+html.night body {
+  background: #0d1b2a;
 }
 
 /* Phaser creates the canvas inside this element and sizes it to match. */
