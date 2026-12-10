@@ -14,10 +14,12 @@ import {
 import { TEAMS } from '../game/teams.js';
 import { loadMatches, streakPlace } from '../game/match.js';
 import { loadWins } from '../game/wins.js';
-import { persianDate } from '../game/date.js';
+import { loadNames } from '../game/names.js';
+import { persianDate, persianMonth } from '../game/date.js';
+import { todayKey } from '../game/challenge.js';
 
 const DESIGN_W = 380;
-const DESIGN_H = 380;
+const DESIGN_H = 410;
 
 const GOLD = 0xf2b93b;
 
@@ -31,6 +33,7 @@ export class LeaderboardScene extends Phaser.Scene {
     this.from = (data && data.from) || 'Map';
     this.matches = loadMatches();
     this.wins = loadWins();
+    this.names = loadNames();
     this.saving = false;
   }
 
@@ -58,6 +61,27 @@ export class LeaderboardScene extends Phaser.Scene {
 
   leave() {
     this.scene.start('Teacher', { from: this.from });
+  }
+
+  // The team with the most wins of the matches played in this Persian month,
+  // and how many it has; none when this month has no match yet. The teams of a
+  // stored match stand in the order of TEAMS, so the winner is counted by place.
+  monthChampion() {
+    const month = persianMonth(todayKey());
+    const matches = this.matches.filter((match) => persianMonth(match.date) === month);
+    if (matches.length === 0) return { team: null, wins: 0 };
+
+    const wins = TEAMS.map(() => 0);
+
+    matches.forEach((match) => {
+      const place = match.teams.findIndex((team) => team.name === match.winner);
+      if (place >= 0 && place < wins.length) wins[place] += 1;
+    });
+
+    const best = Math.max(0, ...wins);
+    if (best === 0) return { team: null, wins: 0 };
+
+    return { team: TEAMS[wins.indexOf(best)], wins: best };
   }
 
   build() {
@@ -176,9 +200,36 @@ export class LeaderboardScene extends Phaser.Scene {
       card.add(count);
     });
 
+    // --- the champion of this month, under the badges of the teams ---
+    const month = this.monthChampion();
+    const monthY = top + 80;
+
+    if (month.team) {
+      const symbol = this.add.image(cardWidth / 2 - 26, monthY, `icon-${month.team.icon}`);
+      symbol.setDisplaySize(14, 14);
+      symbol.setTint(month.team.color);
+      card.add(symbol);
+
+      const name = this.names[month.team.id] || month.team.name;
+      const line = label(this, `قهرمان این ماه: ${name} · ${toPersian(month.wins)} برد`, {
+        size: 10,
+        color: month.team.color,
+        bold: true
+      }).setOrigin(1, 0.5);
+      line.setPosition(cardWidth / 2 - 38, monthY);
+      card.add(line);
+    } else {
+      const empty = label(this, 'این ماه مسابقه‌ای انجام نشده', {
+        size: 10,
+        color: COLORS.gray
+      }).setOrigin(0.5, 0.5);
+      empty.setPosition(0, monthY);
+      card.add(empty);
+    }
+
     // --- one row per match, the newest at the top of the list ---
     const rows = this.matches.slice(-5).reverse();
-    const rowsTop = top + 82;
+    const rowsTop = top + 106;
     const rowHeight = 34;
 
     if (rows.length === 0) {

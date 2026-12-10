@@ -64,3 +64,17 @@ export function persianDate(key) {
 
   return `${persianDigits(day.day)} ${MONTHS[day.month - 1]}`;
 }
+
+/// «مهر» for a stored day: the Persian month alone, without its day, and an
+/// empty text when there is no date.
+export function persianMonth(key) {
+  const parts = String(key || '')
+    .split('-')
+    .map(Number);
+  if (parts.length !== 3 || parts.some((part) => !Number.isFinite(part))) return '';
+
+  const day = persianDay(parts[0], parts[1], parts[2]);
+  if (!day) return '';
+
+  return MONTHS[day.month - 1];
+}
