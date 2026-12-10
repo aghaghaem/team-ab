@@ -140,18 +140,34 @@ export class LeaderboardScene extends Phaser.Scene {
     save.setPosition(-(buttonWidth + 10) / 2, buttonY);
     card.add(save);
 
-    // --- the chart of the three teams over the last matches ---
+    // --- the chart of the three teams, and the records of the class ---
+    const lowerWidth = (DESIGN_W - 70) / 2;
+    const lowerY = DESIGN_H / 2 - 104;
+
     const chart = makeButton(this, {
-      width: DESIGN_W - 100,
+      width: lowerWidth,
       height: 44,
       radius: 22,
       text: 'نمودار تیم‌ها',
       bg: COLORS.tealDark,
-      size: 13,
+      size: 12,
       onTap: () => this.scene.start('Chart', { from: this.from })
     });
-    chart.setPosition(0, DESIGN_H / 2 - 104);
+    chart.setPosition((lowerWidth + 10) / 2, lowerY);
     card.add(chart);
+
+    const records = makeButton(this, {
+      width: lowerWidth,
+      height: 44,
+      radius: 22,
+      text: 'رکوردهای کلاس',
+      bg: COLORS.sand,
+      fg: COLORS.deep,
+      size: 12,
+      onTap: () => this.scene.start('Records', { from: this.from })
+    });
+    records.setPosition(-(lowerWidth + 10) / 2, lowerY);
+    card.add(records);
   }
 
   // Everything the table card holds, at its own size: the screen draws it and

@@ -24,6 +24,7 @@ import { LeaderboardScene } from './scenes/LeaderboardScene.js';
 import { ChartScene } from './scenes/ChartScene.js';
 import { ChampionScene } from './scenes/ChampionScene.js';
 import { TeamMatchesScene } from './scenes/TeamMatchesScene.js';
+import { RecordsScene } from './scenes/RecordsScene.js';
 import { themeValue } from './theme.js';
 
 // On window so the running game can be inspected from outside the module graph.
@@ -78,6 +79,7 @@ window.game = new Phaser.Game({
     ChartScene,
     ChampionScene,
     TeamMatchesScene,
+    RecordsScene,
     HabitsScene,
     NotebookScene,
     FinishScene,
