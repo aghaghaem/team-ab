@@ -4,28 +4,29 @@
 
 import { playSound } from '../audio.js';
 import { speak, stopSpeaking, autoReadOn } from '../speech.js';
+import { hasWorldArt, paintGlass, paintWorld } from './world.js';
 
 export const FONT =
-  '"Geeza Pro", "Vazirmatn", "IRANSansX", -apple-system, system-ui, sans-serif';
+  '"Vazirmatn", "Geeza Pro", "IRANSansX", -apple-system, system-ui, sans-serif';
 
 export const COLORS = {
-  deep: 0x0d3552,
-  ink: 0x13314a,
-  teal: 0x1a9fc4,
-  tealDark: 0x137a99,
-  sky: 0x7fd5ef,
-  mist: 0xe9f8ff,
-  paper: 0xfffdf7,
-  sand: 0xf2e5c6,
-  sandDark: 0xdcc79f,
+  deep: 0x12333e,
+  ink: 0x193b40,
+  teal: 0x09656d,
+  tealDark: 0x084d54,
+  sky: 0x9fe5dd,
+  mist: 0xe8f5f0,
+  paper: 0xfff7e9,
+  sand: 0xeac99d,
+  sandDark: 0xba8856,
   grass: 0xb9e3a0,
   grassDark: 0x8ecb7a,
-  orange: 0xf08b2f,
-  green: 0x3f9a5a,
-  red: 0xd0574f,
+  orange: 0xd08b39,
+  green: 0x347457,
+  red: 0xae453e,
   white: 0xffffff,
   gray: 0xa8bcc9,
-  muted: 0x5d7c8e
+  muted: 0x4d6b73
 };
 
 export function css(value) {
@@ -45,7 +46,8 @@ export function label(scene, text, options = {}) {
     bold = false,
     align = 'center',
     wrap = 0,
-    lineSpacing = 6
+    lineSpacing = 6,
+    stroke = null
   } = options;
 
   const style = {
@@ -57,6 +59,10 @@ export function label(scene, text, options = {}) {
   };
   if (bold) style.fontStyle = 'bold';
   if (wrap > 0) style.wordWrap = { width: wrap, useAdvancedWrap: true };
+  if (stroke !== null) {
+    style.stroke = css(stroke);
+    style.strokeThickness = 3;
+  }
 
   return scene.add.text(0, 0, text, style);
 }
@@ -71,6 +77,8 @@ export function iconImage(scene, name, size, color) {
 
 /// Sky bands and soft bubbles: the blue backdrop shared by the screens.
 export function paintSky(scene, bands = [0xeaf9ff, 0xdff3fe, 0xd2eefa, 0xc5e8f7, 0xb9e2f4]) {
+  if (hasWorldArt(scene)) return paintWorld(scene);
+
   const { width, height } = scene.scale.gameSize;
   const graphics = scene.add.graphics();
   const bandHeight = height / bands.length;
@@ -116,12 +124,12 @@ export function makeButton(scene, options) {
   const button = scene.add.container(0, 0);
   const face = scene.add.graphics();
 
-  face.fillStyle(COLORS.deep, 0.18);
+  face.fillStyle(0x071920, 0.32);
   face.fillRoundedRect(-width / 2, -height / 2 + 5, width, height, radius);
   face.fillStyle(bg, 1);
   face.fillRoundedRect(-width / 2, -height / 2, width, height, radius);
-  face.lineStyle(2, COLORS.white, 0.35);
-  face.strokeRoundedRect(-width / 2 + 1, -height / 2 + 1, width - 2, height - 2, radius - 1);
+  face.lineStyle(1.5, bg === COLORS.white ? COLORS.sandDark : COLORS.sand, 0.68);
+  face.strokeRoundedRect(-width / 2 + 0.75, -height / 2 + 0.75, width - 1.5, height - 1.5, radius - 1);
   button.add(face);
 
   const iconSize = Math.round(height * 0.44);
@@ -191,12 +199,17 @@ export function makeTopBar(scene, options) {
   pill.setPosition(56, 34);
   bar.add(pill);
 
+  const illustrated = hasWorldArt(scene);
   const heading = label(scene, title, {
     size: 18,
-    color: COLORS.deep,
+    color: illustrated ? COLORS.paper : COLORS.deep,
     bold: true
   }).setOrigin(0.5);
   heading.setPosition(width / 2, 34);
+  if (illustrated) {
+    const titleWidth = Math.min(width - 152, Math.max(126, heading.width + 30));
+    bar.add(paintGlass(scene, (width - titleWidth) / 2, 14, titleWidth, 40, 16, 0.94));
+  }
   bar.add(heading);
 
   if (onBack) {
@@ -226,7 +239,7 @@ export function missionText(scene, text, options = {}) {
   const style = {
     fontFamily: FONT,
     fontSize: `${size}px`,
-    color: css(COLORS.gray),
+    color: css(COLORS.muted),
     align: 'right',
     fontStyle: 'bold'
   };
@@ -267,13 +280,13 @@ export function missionText(scene, text, options = {}) {
 
   const light = (upTo) => {
     for (let index = lit + 1; index <= upTo && index < pieces.length; index++) {
-      pieces[index].setColor(css(COLORS.deep));
+      pieces[index].setColor(css(COLORS.tealDark));
     }
     lit = Math.max(lit, upTo);
   };
 
   box.play = () => {
-    for (const piece of pieces) piece.setColor(css(COLORS.gray));
+    for (const piece of pieces) piece.setColor(css(COLORS.muted));
     lit = -1;
 
     if (!speak(text)) showToast(scene, 'صدای فارسی در این دستگاه نیست.');
