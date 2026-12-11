@@ -189,11 +189,7 @@ export class HomeScene extends Phaser.Scene {
     icon.setTint(on ? COLORS.white : COLORS.teal);
     button.add(icon);
 
-    button.setSize(52, 52);
-    button.setInteractive(
-      new Phaser.Geom.Rectangle(-26, -26, 52, 52),
-      Phaser.Geom.Rectangle.Contains
-    );
+    button.setSize(52, 52).setInteractive({ useHandCursor: true });
     button.on('pointerup', () => {
       const next = !nightOn();
       setNight(next);
@@ -224,11 +220,7 @@ export class HomeScene extends Phaser.Scene {
     icon.setTint(COLORS.teal);
     button.add(icon);
 
-    button.setSize(52, 52);
-    button.setInteractive(
-      new Phaser.Geom.Rectangle(-26, -26, 52, 52),
-      Phaser.Geom.Rectangle.Contains
-    );
+    button.setSize(52, 52).setInteractive({ useHandCursor: true });
     button.on('pointerup', () => this.scene.start('Finish'));
 
     this.root.add(button);
@@ -250,11 +242,7 @@ export class HomeScene extends Phaser.Scene {
     icon.setTint(on ? COLORS.white : COLORS.muted);
     button.add(icon);
 
-    button.setSize(52, 52);
-    button.setInteractive(
-      new Phaser.Geom.Rectangle(-26, -26, 52, 52),
-      Phaser.Geom.Rectangle.Contains
-    );
+    button.setSize(52, 52).setInteractive({ useHandCursor: true });
     button.on('pointerup', () => {
       const next = !autoReadOn();
       setAutoRead(next);
@@ -313,11 +301,7 @@ export class HomeScene extends Phaser.Scene {
     icon.setTint(soundOn() ? COLORS.teal : COLORS.muted);
     button.add(icon);
 
-    button.setSize(52, 52);
-    button.setInteractive(
-      new Phaser.Geom.Rectangle(-26, -26, 52, 52),
-      Phaser.Geom.Rectangle.Contains
-    );
+    button.setSize(52, 52).setInteractive({ useHandCursor: true });
     button.on('pointerup', () => {
       const next = !soundOn();
       attachAudio(this);

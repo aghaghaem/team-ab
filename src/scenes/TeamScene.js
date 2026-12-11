@@ -164,11 +164,7 @@ export class TeamScene extends Phaser.Scene {
     rightArrow.setDisplaySize(28, 28);
     rightArrow.setTint(COLORS.deep);
     previous.add(rightArrow);
-    previous.setSize(56, 56);
-    previous.setInteractive(
-      new Phaser.Geom.Rectangle(-28, -28, 56, 56),
-      Phaser.Geom.Rectangle.Contains
-    );
+    previous.setSize(56, 56).setInteractive({ useHandCursor: true });
     previous.on('pointerup', () => this.turn(-1));
     this.root.add(previous);
 
@@ -177,11 +173,7 @@ export class TeamScene extends Phaser.Scene {
     leftArrow.setDisplaySize(28, 28);
     leftArrow.setTint(COLORS.deep);
     next.add(leftArrow);
-    next.setSize(56, 56);
-    next.setInteractive(
-      new Phaser.Geom.Rectangle(-28, -28, 56, 56),
-      Phaser.Geom.Rectangle.Contains
-    );
+    next.setSize(56, 56).setInteractive({ useHandCursor: true });
     next.on('pointerup', () => this.turn(1));
     this.root.add(next);
   }
@@ -329,11 +321,7 @@ export class TeamScene extends Phaser.Scene {
     speaker.setTint(COLORS.white);
     speakButton.add(speaker);
 
-    speakButton.setSize(radius * 2.6, radius * 2.6);
-    speakButton.setInteractive(
-      new Phaser.Geom.Rectangle(-radius * 1.3, -radius * 1.3, radius * 2.6, radius * 2.6),
-      Phaser.Geom.Rectangle.Contains
-    );
+    speakButton.setSize(radius * 2.6, radius * 2.6).setInteractive({ useHandCursor: true });
     speakButton.on('pointerup', () => this.listen(memberId));
     card.add(speakButton);
 

@@ -277,10 +277,7 @@ export class NotebookScene extends Phaser.Scene {
       bin.add(glyph);
     }
 
-    bin.setInteractive(
-      new Phaser.Geom.Rectangle(-17, -17, 34, 34),
-      Phaser.Geom.Rectangle.Contains
-    );
+    bin.setSize(34, 34).setInteractive({ useHandCursor: true });
     bin.on('pointerup', () => this.deleteNote(index));
 
     card.add(bin);

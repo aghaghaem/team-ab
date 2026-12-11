@@ -135,11 +135,8 @@ export function makeButton(scene, options) {
   caption.setPosition(icon ? -iconSize / 2 - 6 : 0, 0);
   button.add(caption);
 
-  button.setSize(width, height);
-  button.setInteractive(
-    new Phaser.Geom.Rectangle(-width / 2, -height / 2, width, height),
-    Phaser.Geom.Rectangle.Contains
-  );
+  // Phaser uses the container size and its centered display origin to align the hit area.
+  button.setSize(width, height).setInteractive({ useHandCursor: true });
 
   const press = (scale) =>
     scene.tweens.add({ targets: button, scaleX: scale, scaleY: scale, duration: 90 });
@@ -212,11 +209,7 @@ export function makeTopBar(scene, options) {
     const arrow = iconImage(scene, 'chevron-right', 22, COLORS.deep);
     back.add(arrow);
 
-    back.setSize(52, 52);
-    back.setInteractive(
-      new Phaser.Geom.Rectangle(-26, -26, 52, 52),
-      Phaser.Geom.Rectangle.Contains
-    );
+    back.setSize(52, 52).setInteractive({ useHandCursor: true });
     back.on('pointerup', onBack);
     bar.add(back);
   }
@@ -324,11 +317,7 @@ export function listenButton(scene, text, x, y, radius = 18) {
   const icon = iconImage(scene, 'volume-2', radius * 1.05, COLORS.teal);
   button.add(icon);
 
-  button.setSize(radius * 2.6, radius * 2.6);
-  button.setInteractive(
-    new Phaser.Geom.Rectangle(-radius * 1.3, -radius * 1.3, radius * 2.6, radius * 2.6),
-    Phaser.Geom.Rectangle.Contains
-  );
+  button.setSize(radius * 2.6, radius * 2.6).setInteractive({ useHandCursor: true });
   button.on('pointerup', () => {
     playSound('tap');
     if (typeof text === 'function') {

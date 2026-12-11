@@ -10,7 +10,6 @@ import {
   makeButton,
   makeTopBar,
   missionText,
-  paintSky,
   panel,
   toPersian
 } from '../ui/ui.js';
@@ -93,8 +92,6 @@ export class MirabScene extends Phaser.Scene {
     this.hintText = null;
     this.pill = null;
     this.foam = [];
-
-    this.root.add(paintSky(this, [0xf7fdff, 0xeef9fd, 0xe6f5fb, 0xdeeff8]));
 
     const bar = makeTopBar(this, {
       title: 'خانهٔ محله',
@@ -205,14 +202,14 @@ export class MirabScene extends Phaser.Scene {
     kitchen.fillStyle(0xe8d5ab, 1);
     kitchen.fillRoundedRect(left, counterTop, right - left, 16, 18);
 
-    this.root.add(kitchen);
+    this.root.addAt(kitchen, 0);
   }
 
   paintFaucet(w, counterTop) {
     const baseX = w - 64;
     const top = counterTop - 96;
 
-    const faucet = this.add.graphics();
+    const faucet = this.add.container(0, 0);
 
     // the handle the player turns, which shows whether the water is on
     this.handle = this.add.graphics();
