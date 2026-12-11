@@ -17,6 +17,7 @@ import { DROPS_PER_TASK } from '../game/stages.js';
 import { loadProgress, saveProgress } from '../game/state.js';
 import { haptic } from '../game/feedback.js';
 import { startAmbient, stopAmbient } from '../audio.js';
+import { paintGlass } from '../ui/world.js';
 
 const ROUNDS = 3;
 // Every shower gives the child less time than the one before it.
@@ -105,7 +106,7 @@ export class AbpariScene extends Phaser.Scene {
     this.secondsText = null;
     this.pill = null;
 
-    this.root.add(paintSky(this, [0xfaf7ff, 0xf4efff, 0xeee8fb, 0xe8e0f6]));
+    this.root.add(paintSky(this));
 
     const bar = makeTopBar(this, {
       title: 'خانهٔ آب‌پری',
@@ -117,8 +118,8 @@ export class AbpariScene extends Phaser.Scene {
 
     // --- the speech bubble with آب‌پری's mission ---
     const bubbleTop = compact ? 66 : 74;
-    const bubbleWidth = w - 28;
-    const bubbleRight = w - 20;
+    const bubbleWidth = Math.min(w - 26, 900);
+    const bubbleRight = (w + bubbleWidth) / 2;
 
     let ask;
     if (this.finished) {
@@ -133,7 +134,7 @@ export class AbpariScene extends Phaser.Scene {
       size: compact ? 13 : 16,
       wrap: bubbleWidth - 52
     });
-    askText.setPosition(bubbleRight, bubbleTop + (compact ? 36 : 44));
+    askText.setPosition(bubbleRight - 14, bubbleTop + (compact ? 36 : 44));
     this.mission = askText;
 
     const bubbleHeight = Math.max(compact ? 76 : 92, askText.height + (compact ? 48 : 64));
@@ -150,7 +151,7 @@ export class AbpariScene extends Phaser.Scene {
       color: COLORS.teal,
       bold: true
     }).setOrigin(1, 0);
-    speaker.setPosition(bubbleRight, bubbleTop + (compact ? 10 : 16));
+    speaker.setPosition(bubbleRight - 14, bubbleTop + (compact ? 10 : 16));
     this.root.add(speaker);
     this.root.add(askText);
 
@@ -169,29 +170,31 @@ export class AbpariScene extends Phaser.Scene {
 
     const hintText = label(this, this.hint, {
       size: compact ? 12 : 13,
-      color: COLORS.red,
+      color: COLORS.paper,
+      stroke: COLORS.deep,
       align: 'right',
       wrap: w - 56
     }).setOrigin(1, 0);
-    hintText.setPosition(w - 26, bubbleBottom + (compact ? 4 : 8));
+    hintText.setPosition(bubbleRight - 14, bubbleBottom + (compact ? 4 : 8));
     this.root.add(hintText);
     this.hintText = hintText;
 
     // --- three droplets showing how many showers are done ---
     const dotsY = bubbleBottom + (compact ? 26 : 42);
+    this.root.add(panel(this, 110, 31, 15, COLORS.deep, 0.94).setPosition(w / 2, dotsY));
     for (let index = 0; index < ROUNDS; index++) {
       const done = index < this.round || this.finished;
       const drop = this.add.image(w / 2 + (index - 1) * 32, dotsY, 'icon-droplet');
       drop.setDisplaySize(compact ? 22 : 26, compact ? 22 : 26);
-      drop.setTint(done ? COLORS.teal : COLORS.gray);
+      drop.setTint(done ? COLORS.sky : COLORS.paper);
       drop.setAlpha(done ? 1 : 0.55);
       this.root.add(drop);
     }
 
     // --- the bathroom ---
-    const left = 12;
     const panelTop = dotsY + (compact ? 16 : 22);
-    const panelWidth = w - 24;
+    const panelWidth = Math.min(w - 24, 940);
+    const left = (w - panelWidth) / 2;
     const panelHeight = Math.max(120, h - 14 - panelTop);
     const floorTop = panelTop + panelHeight * 0.7;
 
@@ -205,32 +208,9 @@ export class AbpariScene extends Phaser.Scene {
   }
 
   paintBathroom(left, top, width, height, floorTop) {
-    const bathroom = this.add.graphics();
-
-    bathroom.fillStyle(0xf5fcff, 1);
-    bathroom.fillRoundedRect(left, top, width, height, 20);
-
-    bathroom.lineStyle(1, 0xdfeff8, 1);
-    for (let x = left + 44; x < left + width - 4; x += 44) {
-      bathroom.beginPath();
-      bathroom.moveTo(x, top + 6);
-      bathroom.lineTo(x, floorTop);
-      bathroom.strokePath();
-    }
-    for (let y = top + 36; y < floorTop; y += 36) {
-      bathroom.beginPath();
-      bathroom.moveTo(left + 6, y);
-      bathroom.lineTo(left + width - 6, y);
-      bathroom.strokePath();
-    }
-
-    bathroom.fillStyle(0xe3eef4, 1);
-    bathroom.fillRoundedRect(left, floorTop, width, top + height - floorTop, {
-      tl: 0,
-      tr: 0,
-      bl: 20,
-      br: 20
-    });
+    const bathroom = paintGlass(this, left, top, width, height, 20, 0.38);
+    bathroom.fillStyle(0x9ecdc6, 0.6);
+    bathroom.fillRoundedRect(left + 5, floorTop, width - 10, top + height - floorTop - 5, 13);
 
     bathroom.fillStyle(0xc6d6de, 1);
     bathroom.fillEllipse(left + width / 2, floorTop + 30, 46, 16);

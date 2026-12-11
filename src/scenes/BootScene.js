@@ -10,6 +10,7 @@ import { setCharacterPortrait } from '../sprites/posters.js';
 import { TEAM } from '../game/stages.js';
 import { attachAudio, startMusic } from '../audio.js';
 import { applyNight } from '../night.js';
+import { loadWorldArt } from '../ui/world.js';
 
 // Every symbol the screens draw, as `icon-<name>` textures.
 const ICONS = [
@@ -52,6 +53,7 @@ export class BootScene extends Phaser.Scene {
 
   preload() {
     registerIcons(this, ICONS, 96, '#ffffff');
+    loadWorldArt(this);
 
     for (const id of Object.keys(TEAM)) {
       const portrait = new URL(`../sprites/${id}.webp`, import.meta.url);

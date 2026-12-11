@@ -64,6 +64,7 @@ export class ChallengeScene extends Phaser.Scene {
 
   build() {
     const { width: w, height: h } = this.scale.gameSize;
+    const compact = h < 580;
 
     this.tweens.killAll();
     if (this.root) this.root.destroy(true);
@@ -74,7 +75,7 @@ export class ChallengeScene extends Phaser.Scene {
     this.root.add(paintSky(this, [0xf7fdfd, 0xf1fbfc, 0xeaf7fa, 0xe2f2f7]));
 
     const bar = makeTopBar(this, {
-      title: 'چالش امروز',
+      title: 'چالش هفت‌روزه',
       drops: this.progress.drops,
       onBack: () => this.leave()
     });
@@ -82,17 +83,17 @@ export class ChallengeScene extends Phaser.Scene {
     this.pill = bar.pill;
 
     // --- the cream card of the day ---
-    const cardWidth = Math.min(w - 28, 440);
-    const cardTop = 82;
-    const cardHeight = Math.max(320, h - 20 - cardTop);
+    const cardWidth = Math.min(w - 28, 520);
+    const cardTop = compact ? 65 : 82;
+    const cardHeight = Math.min(640, h - 16 - cardTop);
     const cardX = w / 2;
 
     const card = this.add.container(cardX, cardTop);
-    card.add(panel(this, cardWidth, cardHeight, 26, CREAM, 1));
+    card.add(panel(this, cardWidth, cardHeight, 26, CREAM, 1).setPosition(0, cardHeight / 2));
     this.root.add(card);
 
-    const iconRadius = Math.min(42, cardWidth * 0.11);
-    const iconY = 26 + iconRadius;
+    const iconRadius = Math.min(compact ? 21 : 42, cardWidth * 0.11);
+    const iconY = (compact ? 8 : 26) + iconRadius;
 
     const circle = this.add.graphics();
     circle.fillStyle(this.finished ? COLORS.green : COLORS.mist, 1);
@@ -107,7 +108,7 @@ export class ChallengeScene extends Phaser.Scene {
     // The week of habits sits at the bottom of the card, in both states.
     const habits = makeButton(this, {
       width: Math.min(cardWidth - 56, 260),
-      height: 40,
+      height: compact ? 34 : 40,
       radius: 20,
       text: 'عادت‌های هفته',
       bg: COLORS.white,
@@ -115,7 +116,7 @@ export class ChallengeScene extends Phaser.Scene {
       size: 15,
       onTap: () => this.scene.start('Habits')
     });
-    habits.setPosition(0, cardHeight - 28);
+    habits.setPosition(0, cardHeight - (compact ? 22 : 28));
     card.add(habits);
 
     if (this.finished) {
@@ -123,9 +124,9 @@ export class ChallengeScene extends Phaser.Scene {
       return;
     }
 
-    const questionTop = iconY + iconRadius + 18;
+    const questionTop = iconY + iconRadius + (compact ? 9 : 18);
     const question = missionText(this, this.challenge.question, {
-      size: Math.min(19, cardWidth * 0.05),
+      size: Math.min(compact ? 15 : 19, cardWidth * 0.05),
       wrap: cardWidth - 44
     });
     question.setPosition(cardWidth / 2 - 22, questionTop);
@@ -137,7 +138,7 @@ export class ChallengeScene extends Phaser.Scene {
       listenButton(this, () => this.mission.play(), -cardWidth / 2 + 26, 26, 16)
     );
 
-    const hintTop = questionTop + question.height + 10;
+    const hintTop = questionTop + question.height + (compact ? 3 : 10);
     const hintText = label(this, this.hint, {
       size: 13,
       color: COLORS.red,
@@ -149,9 +150,9 @@ export class ChallengeScene extends Phaser.Scene {
     this.hintText = hintText;
 
     // --- the choices, one under the other ---
-    const optionTop = Math.max(hintTop + 34, questionTop + question.height + 44);
-    const optionHeight = 58;
-    const gap = 12;
+    const optionTop = hintTop + (compact ? 24 : 34);
+    const optionHeight = compact ? 36 : 56;
+    const gap = compact ? 7 : 12;
 
     this.challenge.options.forEach((option, index) => {
       const y = optionTop + optionHeight / 2 + index * (optionHeight + gap);

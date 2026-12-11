@@ -1,5 +1,4 @@
-// The cartoon map of the neighborhoods: five stops around Mashhad and the
-// neighborhood party, which opens once every stop is solved.
+// The neighborhood route across Mashhad and its final celebration.
 
 import {
   COLORS,
@@ -12,6 +11,7 @@ import {
 } from '../ui/ui.js';
 import { STAGES, FINALE, TEAM, isUnlocked, isGoldenTeam } from '../game/stages.js';
 import { loadProgress, resetProgress } from '../game/state.js';
+import { paintGlass } from '../ui/world.js';
 
 export class MapScene extends Phaser.Scene {
   constructor() {
@@ -91,7 +91,7 @@ export class MapScene extends Phaser.Scene {
     if (this.root) this.root.destroy(true);
     this.root = this.add.container(0, 0);
 
-    this.root.add(paintSky(this, [0xeef9f1, 0xe7f6ea, 0xe0f3e5, 0xd9f0e0]));
+    this.root.add(paintSky(this));
 
     // Every rebuild gets its own token, so a celebration from the screen
     // before cannot fall onto the new one.
@@ -104,25 +104,10 @@ export class MapScene extends Phaser.Scene {
     });
     this.root.add(bar);
 
-    // The map itself: a warm paper panel with the route drawn on it.
-    const panelTop = 64;
-    const panelHeight = h - panelTop - 16;
-    const panelWidth = Math.min(w - 22, 560);
-
-    const paper = this.add.graphics();
-    paper.fillStyle(COLORS.sand, 1);
-    paper.fillRoundedRect(w / 2 - panelWidth / 2, panelTop, panelWidth, panelHeight, 26);
-    paper.lineStyle(3, COLORS.sandDark, 1);
-    paper.strokeRoundedRect(
-      w / 2 - panelWidth / 2 + 1.5,
-      panelTop + 1.5,
-      panelWidth - 3,
-      panelHeight - 3,
-      25
-    );
-    this.root.add(paper);
-
-    this.paintMapDecor(w, panelTop, panelWidth, panelHeight);
+    const panelTop = 67;
+    const panelHeight = h - panelTop - 14;
+    const panelWidth = Math.min(w - 26, 1080);
+    this.root.add(paintGlass(this, (w - panelWidth) / 2, panelTop, panelWidth, panelHeight, 28, 0.31));
 
     const stops = this.placeStops(w, panelTop, panelWidth, panelHeight);
     this.paintRoute(stops);
@@ -187,84 +172,60 @@ export class MapScene extends Phaser.Scene {
     this.root.add(restart);
   }
 
-  /// Where the five stops and the party sit: a zig-zag down a tall map, or one
-  /// row across it when the panel is short and wide.
   placeStops(w, panelTop, panelWidth, panelHeight) {
     const total = STAGES.length + 1;
-    const left = w / 2 - panelWidth / 2;
-    const top = panelTop + 48;
-    const bottom = panelTop + panelHeight - 108;
-    const available = bottom - top;
-    const placements = [];
+    const left = (w - panelWidth) / 2;
+    const compact = panelHeight < 540;
 
-    if (available / (total - 1) >= 82) {
-      const spread = Math.min(panelWidth * 0.23, 92);
-      for (let index = 0; index < total; index++) {
-        const direction = index % 2 === 0 ? -1 : 1;
-        placements.push({
-          x: w / 2 + direction * spread,
-          y: top + (index * available) / (total - 1),
-          radius: 30,
-          iconSize: 28,
-          nameSize: 15,
-          nameX: direction * 40,
-          nameY: 0,
-          nameOriginX: direction === -1 ? 1 : 0,
-          nameOriginY: 0.5,
-          wrap: 0,
-          side: direction
-        });
-      }
-      return placements;
-    }
+    if (panelWidth >= 650 || compact && panelWidth >= 500) {
+      const rowWidth = panelWidth * 0.85;
+      const firstX = (w - rowWidth) / 2;
+      const columns = 4;
+      const slot = rowWidth / columns;
+      const radius = Math.max(19, Math.min(37, panelHeight * 0.086));
+      const usableHeight = panelHeight - 80;
 
-    const slot = panelWidth / total;
-    const radius = Math.min(26, Math.max(15, slot * 0.3));
-
-    for (let index = 0; index < total; index++) {
-      placements.push({
-        x: left + slot * (index + 0.5),
-        y: top + available / 2,
-        radius,
-        iconSize: radius * 0.95,
-        nameSize: Math.max(10, Math.min(13, slot * 0.18)),
-        nameX: 0,
-        nameY: radius + 8,
-        nameOriginX: 0.5,
-        nameOriginY: 0,
-        wrap: slot - 6,
-        side: 0
+      return Array.from({ length: total }, (_, index) => {
+        const second = index >= columns;
+        const column = second ? columns * 2 - index - 1 : index;
+        return {
+          x: firstX + (column + 0.5) * slot,
+          y: panelTop + usableHeight * (second ? 0.68 : 0.28),
+          radius,
+          iconSize: radius * 0.85,
+          nameSize: compact ? 12 : 15,
+          nameX: 0,
+          nameY: radius + 12,
+          nameOriginX: 0.5,
+          nameOriginY: 0,
+          wrap: slot - 18,
+          side: 0
+        };
       });
     }
-    return placements;
-  }
 
-  paintMapDecor(w, panelTop, panelWidth, panelHeight) {
-    const decor = this.add.graphics();
-    const left = w / 2 - panelWidth / 2;
+    const top = panelTop + (compact ? 27 : 42);
+    const available = Math.max(74, panelTop + panelHeight - 110 - top);
+    const step = available / (total - 1);
+    const radius = Math.max(14, Math.min(30, step * 0.36));
+    const spread = Math.min(panelWidth * 0.15, 58);
 
-    // Little trees and ponds, so the panel reads as a drawn map of a city.
-    const trees = [
-      { x: left + 32, y: panelTop + 128 },
-      { x: left + panelWidth - 34, y: panelTop + 226 },
-      { x: left + 30, y: panelTop + panelHeight - 190 },
-      { x: left + panelWidth - 30, y: panelTop + panelHeight - 258 }
-    ];
-
-    for (const tree of trees) {
-      decor.fillStyle(COLORS.sandDark, 0.85);
-      decor.fillRoundedRect(tree.x - 3, tree.y, 6, 16, 3);
-      decor.fillStyle(COLORS.grassDark, 0.9);
-      decor.fillCircle(tree.x, tree.y - 4, 13);
-      decor.fillStyle(COLORS.grass, 0.95);
-      decor.fillCircle(tree.x - 5, tree.y - 9, 9);
-    }
-
-    decor.fillStyle(COLORS.white, 0.55);
-    decor.fillEllipse(left + panelWidth - 74, panelTop + 70, 48, 20);
-    decor.fillEllipse(left + 70, panelTop + panelHeight - 104, 40, 16);
-
-    this.root.add(decor);
+    return Array.from({ length: total }, (_, index) => {
+      const side = index % 2 === 0 ? -1 : 1;
+      return {
+        x: left + panelWidth / 2 + side * spread,
+        y: top + step * index,
+        radius,
+        iconSize: radius * 0.88,
+        nameSize: compact ? 11 : 13,
+        nameX: side * (radius + 14),
+        nameY: 0,
+        nameOriginX: side < 0 ? 1 : 0,
+        nameOriginY: 0.5,
+        wrap: Math.max(48, panelWidth / 2 - spread - radius - 19),
+        side
+      };
+    });
   }
 
   paintRoute(stops) {
@@ -278,11 +239,11 @@ export class MapScene extends Phaser.Scene {
 
       for (let dot = 1; dot < dots; dot++) {
         const at = dot / dots;
-        route.fillStyle(COLORS.sandDark, 0.95);
+        route.fillStyle(COLORS.sand, 0.89);
         route.fillCircle(
           Phaser.Math.Linear(from.x, to.x, at),
           Phaser.Math.Linear(from.y, to.y, at),
-          4
+          3.5
         );
       }
     }
@@ -293,13 +254,19 @@ export class MapScene extends Phaser.Scene {
   paintStage(stage, index, stop) {
     const done = this.progress.done.includes(stage.id);
     const unlocked = isUnlocked(this.progress, index);
-    const fill = done ? COLORS.green : unlocked ? stage.color : COLORS.gray;
+    const fill = done ? COLORS.green : unlocked ? COLORS.tealDark : COLORS.deep;
 
     const plate = this.add.graphics();
-    plate.fillStyle(COLORS.white, 0.95);
-    plate.fillCircle(stop.x, stop.y, stop.radius + 4);
-    plate.fillStyle(fill, 1);
+    plate.fillStyle(0x071920, 0.58);
+    plate.fillCircle(stop.x, stop.y + 5, stop.radius + 4);
+    plate.fillStyle(fill, 0.98);
     plate.fillCircle(stop.x, stop.y, stop.radius);
+    plate.lineStyle(unlocked ? 2 : 1, unlocked ? COLORS.sand : COLORS.gray, 0.95);
+    plate.strokeCircle(stop.x, stop.y, stop.radius);
+    if (unlocked && !done) {
+      plate.lineStyle(2, COLORS.sky, 0.62);
+      plate.strokeCircle(stop.x, stop.y, stop.radius + 5);
+    }
     this.root.add(plate);
 
     const symbol = this.add.image(stop.x, stop.y, `icon-${unlocked ? stage.icon : 'lock'}`);
@@ -397,8 +364,8 @@ export class MapScene extends Phaser.Scene {
 
     if (unlocked && !done) {
       const ring = this.add.graphics();
-      ring.lineStyle(3, fill, 0.85);
-      ring.strokeCircle(stop.x, stop.y, stop.radius + 4);
+      ring.lineStyle(2, COLORS.sky, 0.87);
+      ring.strokeCircle(stop.x, stop.y, stop.radius + 8);
       this.root.add(ring);
       this.tweens.add({
         targets: ring,
@@ -410,17 +377,9 @@ export class MapScene extends Phaser.Scene {
       });
     }
 
-    const name = label(this, stage.name, {
-      size: stop.nameSize,
-      color: unlocked ? COLORS.deep : COLORS.gray,
-      bold: true,
-      wrap: stop.wrap,
-      align: stop.nameOriginX === 0.5 ? 'center' : stop.nameOriginX === 0 ? 'left' : 'right'
-    }).setOrigin(stop.nameOriginX, stop.nameOriginY);
-    name.setPosition(stop.x + stop.nameX, stop.y + stop.nameY);
-    this.root.add(name);
+    this.paintStopLabel(stage.name, stop, unlocked);
 
-    const hit = Math.max(stop.radius + 14, 44);
+    const hit = stop.radius + 10;
     const zone = this.add.zone(stop.x, stop.y, hit * 2, hit * 2);
     zone.setInteractive({ useHandCursor: true });
     zone.on('pointerup', () => this.openStage(index));
@@ -428,7 +387,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   paintFinale(stop, allDone) {
-    const color = allDone ? COLORS.orange : COLORS.gray;
+    const color = allDone ? COLORS.orange : COLORS.deep;
 
     // With every neighborhood solved the party card glows.
     if (allDone) {
@@ -503,17 +462,9 @@ export class MapScene extends Phaser.Scene {
       this.root.add(lock);
     }
 
-    const name = label(this, FINALE.name, {
-      size: stop.nameSize,
-      color: allDone ? COLORS.deep : COLORS.gray,
-      bold: true,
-      wrap: stop.wrap,
-      align: stop.nameOriginX === 0.5 ? 'center' : stop.nameOriginX === 0 ? 'left' : 'right'
-    }).setOrigin(stop.nameOriginX, stop.nameOriginY);
-    name.setPosition(stop.x + stop.nameX, stop.y + stop.nameY);
-    this.root.add(name);
+    this.paintStopLabel(FINALE.name, stop, allDone);
 
-    const hit = Math.max(stop.radius + 14, 44);
+    const hit = stop.radius + 10;
     const zone = this.add.zone(stop.x, stop.y, hit * 2, hit * 2);
     zone.setInteractive({ useHandCursor: true });
     zone.on('pointerup', () => {
@@ -524,6 +475,22 @@ export class MapScene extends Phaser.Scene {
       showToast(this, 'اول هر پنج محله را کامل کن.');
     });
     this.root.add(zone);
+  }
+
+  paintStopLabel(text, stop, unlocked) {
+    const name = label(this, text, {
+      size: stop.nameSize,
+      color: unlocked ? COLORS.paper : 0xc3d6d5,
+      bold: unlocked,
+      wrap: stop.wrap,
+      lineSpacing: 0
+    }).setOrigin(stop.nameOriginX, stop.nameOriginY);
+    name.setPosition(stop.x + stop.nameX, stop.y + stop.nameY);
+
+    const left = name.x - name.width * stop.nameOriginX - 6;
+    const top = name.y - name.height * stop.nameOriginY - 2;
+    this.root.add(paintGlass(this, left, top, name.width + 12, name.height + 4, 10, 0.93));
+    this.root.add(name);
   }
 
   /// The celebration on the map: paper strips that keep falling over the panel

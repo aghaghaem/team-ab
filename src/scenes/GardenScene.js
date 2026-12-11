@@ -17,6 +17,7 @@ import { DROPS_PER_TASK } from '../game/stages.js';
 import { loadProgress, saveProgress } from '../game/state.js';
 import { haptic } from '../game/feedback.js';
 import { startAmbient, stopAmbient } from '../audio.js';
+import { paintGlass } from '../ui/world.js';
 
 const POTS = 5;
 const DRY_POTS = 3;
@@ -111,7 +112,7 @@ export class GardenScene extends Phaser.Scene {
     this.canLabel = null;
     this.walked = -1;
 
-    this.root.add(paintSky(this, [0xf6fdf3, 0xeefae9, 0xe6f6e2, 0xddf2db]));
+    this.root.add(paintSky(this));
 
     const bar = makeTopBar(this, {
       title: 'باغچهٔ محله',
@@ -123,8 +124,8 @@ export class GardenScene extends Phaser.Scene {
 
     // --- the speech bubble with آبینو's mission ---
     const bubbleTop = compact ? 66 : 74;
-    const bubbleWidth = w - 28;
-    const bubbleRight = w - 20;
+    const bubbleWidth = Math.min(w - 26, 900);
+    const bubbleRight = (w + bubbleWidth) / 2;
 
     let ask;
     if (this.finished) ask = ASKS.done;
@@ -135,7 +136,7 @@ export class GardenScene extends Phaser.Scene {
       size: compact ? 13 : 16,
       wrap: bubbleWidth - 52
     });
-    askText.setPosition(bubbleRight, bubbleTop + (compact ? 36 : 44));
+    askText.setPosition(bubbleRight - 14, bubbleTop + (compact ? 36 : 44));
     this.mission = askText;
 
     const bubbleHeight = Math.max(compact ? 76 : 92, askText.height + (compact ? 48 : 64));
@@ -152,7 +153,7 @@ export class GardenScene extends Phaser.Scene {
       color: COLORS.teal,
       bold: true
     }).setOrigin(1, 0);
-    speaker.setPosition(bubbleRight, bubbleTop + (compact ? 10 : 16));
+    speaker.setPosition(bubbleRight - 14, bubbleTop + (compact ? 10 : 16));
     this.root.add(speaker);
     this.root.add(askText);
 
@@ -171,16 +172,18 @@ export class GardenScene extends Phaser.Scene {
 
     const hintText = label(this, this.hint, {
       size: compact ? 12 : 13,
-      color: COLORS.red,
+      color: COLORS.paper,
+      stroke: COLORS.deep,
       align: 'right',
       wrap: w - 56
     }).setOrigin(1, 0);
-    hintText.setPosition(w - 26, bubbleBottom + (compact ? 4 : 8));
+    hintText.setPosition(bubbleRight - 14, bubbleBottom + (compact ? 4 : 8));
     this.root.add(hintText);
     this.hintText = hintText;
 
     // --- three droplets, one per pot that needed water ---
     const dotsY = bubbleBottom + (compact ? 26 : 42);
+    this.root.add(panel(this, 110, 31, 15, COLORS.deep, 0.94).setPosition(w / 2, dotsY));
     const wateredCount = this.wateredCount();
 
     for (let index = 0; index < DRY_POTS; index++) {
@@ -193,9 +196,9 @@ export class GardenScene extends Phaser.Scene {
     }
 
     // --- the garden itself ---
-    const left = 12;
     const panelTop = dotsY + (compact ? 16 : 22);
-    const panelWidth = w - 24;
+    const panelWidth = Math.min(w - 24, 940);
+    const left = (w - panelWidth) / 2;
     const panelHeight = Math.max(130, h - 14 - panelTop);
 
     this.paintGarden(left, panelTop, panelWidth, panelHeight);
@@ -227,42 +230,7 @@ export class GardenScene extends Phaser.Scene {
   }
 
   paintGarden(left, top, width, height) {
-    const garden = this.add.graphics();
-
-    garden.fillStyle(0xeef9ea, 1);
-    garden.fillRoundedRect(left, top, width, height, 20);
-
-    garden.fillStyle(0xcfeab9, 1);
-    garden.fillRoundedRect(left, top + height * 0.16, width, height * 0.84, {
-      tl: 0,
-      tr: 0,
-      bl: 20,
-      br: 20
-    });
-
-    // little flowers and grass tufts, so it reads as a garden
-    const tufts = [0.12, 0.28, 0.72, 0.9];
-    for (const fraction of tufts) {
-      const x = left + width * fraction;
-      const y = top + height * 0.16 + 10;
-      garden.fillStyle(0xa8d98e, 1);
-      garden.fillTriangle(x - 6, y, x, y - 16, x + 6, y);
-      garden.fillTriangle(x + 2, y, x + 10, y - 12, x + 16, y);
-    }
-
-    const flowers = [0.08, 0.92];
-    for (const fraction of flowers) {
-      const x = left + width * fraction;
-      const y = top + height * 0.2;
-      garden.fillStyle(0x4f9d3f, 1);
-      garden.fillRoundedRect(x - 1.5, y, 3, 16, 2);
-      garden.fillStyle(0xf2b8d0, 1);
-      garden.fillCircle(x, y - 2, 5);
-      garden.fillStyle(0xffd76a, 1);
-      garden.fillCircle(x, y - 2, 2);
-    }
-
-    this.root.add(garden);
+    this.root.add(paintGlass(this, left, top, width, height, 22, 0.42));
   }
 
   paintPot(index, x, y, scale) {

@@ -17,6 +17,7 @@ import { DROPS_PER_TASK } from '../game/stages.js';
 import { loadProgress, saveProgress } from '../game/state.js';
 import { haptic } from '../game/feedback.js';
 import { startAmbient, stopAmbient } from '../audio.js';
+import { paintGlass } from '../ui/world.js';
 
 const ROUNDS = 3;
 const MARKS = 3;
@@ -96,7 +97,7 @@ export class BazaarScene extends Phaser.Scene {
     this.pill = null;
     this.walked = -1;
 
-    this.root.add(paintSky(this, [0xeffaf7, 0xe7f6f3, 0xdff2ee, 0xd7efe9]));
+    this.root.add(paintSky(this));
 
     const bar = makeTopBar(this, {
       title: 'بازار مشهد',
@@ -108,8 +109,8 @@ export class BazaarScene extends Phaser.Scene {
 
     // --- the speech bubble of the neighborhood's guide ---
     const bubbleTop = compact ? 66 : 74;
-    const bubbleWidth = w - 28;
-    const bubbleRight = w - 20;
+    const bubbleWidth = Math.min(w - 26, 900);
+    const bubbleRight = (w + bubbleWidth) / 2;
 
     let ask;
     if (this.finished) {
@@ -124,7 +125,7 @@ export class BazaarScene extends Phaser.Scene {
       size: compact ? 13 : 16,
       wrap: bubbleWidth - 52
     });
-    askText.setPosition(bubbleRight, bubbleTop + (compact ? 36 : 44));
+    askText.setPosition(bubbleRight - 14, bubbleTop + (compact ? 36 : 44));
     this.mission = askText;
 
     const bubbleHeight = Math.max(compact ? 76 : 92, askText.height + (compact ? 48 : 64));
@@ -141,7 +142,7 @@ export class BazaarScene extends Phaser.Scene {
       color: COLORS.teal,
       bold: true
     }).setOrigin(1, 0);
-    speaker.setPosition(bubbleRight, bubbleTop + (compact ? 10 : 16));
+    speaker.setPosition(bubbleRight - 14, bubbleTop + (compact ? 10 : 16));
     this.root.add(speaker);
     this.root.add(askText);
 
@@ -159,29 +160,31 @@ export class BazaarScene extends Phaser.Scene {
 
     const hintText = label(this, this.hint, {
       size: compact ? 12 : 13,
-      color: COLORS.red,
+      color: COLORS.paper,
+      stroke: COLORS.deep,
       align: 'right',
       wrap: w - 56
     }).setOrigin(1, 0);
-    hintText.setPosition(w - 26, bubbleBottom + (compact ? 4 : 8));
+    hintText.setPosition(bubbleRight - 14, bubbleBottom + (compact ? 4 : 8));
     this.root.add(hintText);
     this.hintText = hintText;
 
     // --- three droplets, one per repaired leak ---
     const dotsY = bubbleBottom + (compact ? 26 : 42);
+    this.root.add(panel(this, 110, 31, 15, COLORS.deep, 0.94).setPosition(w / 2, dotsY));
     for (let index = 0; index < ROUNDS; index++) {
       const done = index < this.round || this.finished;
       const drop = this.add.image(w / 2 + (index - 1) * 32, dotsY, 'icon-droplet');
       drop.setDisplaySize(compact ? 22 : 26, compact ? 22 : 26);
-      drop.setTint(done ? COLORS.teal : COLORS.gray);
+      drop.setTint(done ? COLORS.sky : COLORS.paper);
       drop.setAlpha(done ? 1 : 0.55);
       this.root.add(drop);
     }
 
     // --- the fountain of the bazaar ---
-    const left = 12;
     const panelTop = dotsY + (compact ? 16 : 22);
-    const panelWidth = w - 24;
+    const panelWidth = Math.min(w - 24, 940);
+    const left = (w - panelWidth) / 2;
     const panelHeight = Math.max(200, h - 14 - panelTop);
 
     this.paintFountain(left, panelTop, panelWidth, panelHeight);
@@ -219,19 +222,7 @@ export class BazaarScene extends Phaser.Scene {
   }
 
   paintFountain(left, top, width, height) {
-    const fountain = this.add.graphics();
-
-    fountain.fillStyle(0xe9f6f3, 1);
-    fountain.fillRoundedRect(left, top, width, height, 20);
-
-    // the tiled wall of the bazaar, in rows of kashi squares
-    const tile = Math.max(18, Math.min(28, width / 14));
-    fountain.fillStyle(0xd6ece7, 0.9);
-    for (let y = top + tile; y < top + height; y += tile) {
-      for (let x = left + tile / 2; x < left + width; x += tile) {
-        fountain.fillCircle(x, y, 2);
-      }
-    }
+    const fountain = paintGlass(this, left, top, width, height, 21, 0.45);
 
     // the stone fountain at the middle of the panel
     const fountainLeft = left + 22;
@@ -239,7 +230,7 @@ export class BazaarScene extends Phaser.Scene {
     const fountainTop = top + 18;
     const fountainBottom = top + height - 84;
 
-    fountain.fillStyle(KASHI_DARK, 1);
+    fountain.fillStyle(KASHI_DARK, 0.86);
     fountain.fillRoundedRect(
       fountainLeft,
       fountainTop,
@@ -247,7 +238,7 @@ export class BazaarScene extends Phaser.Scene {
       fountainBottom - fountainTop,
       18
     );
-    fountain.fillStyle(KASHI, 1);
+    fountain.fillStyle(KASHI, 0.66);
     fountain.fillRoundedRect(
       fountainLeft + 6,
       fountainTop + 6,
