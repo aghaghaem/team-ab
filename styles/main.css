@@ -1,21 +1,16 @@
-:root {
-  /* Tells the browser the page handles both, so form controls and scrollbars
-     follow the system too. */
-  color-scheme: light dark;
-
-  /* The game paints its own water-blue backdrop; this is the page colour
-     behind the canvas while it starts. */
-  --bg: #eaf9ff;
-  --fg: #13314a;
-  --muted: #5d7c8e;
+@font-face {
+  font-family: Vazirmatn;
+  src: url('./vazirmatn.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #eaf9ff;
-    --fg: #13314a;
-    --muted: #5d7c8e;
-  }
+:root {
+  color-scheme: dark;
+  --bg: #0c3038;
+  --fg: #fff7e9;
+  --muted: #b7d4d0;
 }
 
 * {
@@ -47,10 +42,37 @@ html.night body {
 
 /* Phaser creates the canvas inside this element and sizes it to match. */
 #stage {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 #stage canvas {
   display: block;
+  position: relative;
+}
+
+#stage:has(canvas) .loading-game {
+  display: none;
+}
+
+.loading-game {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  background: radial-gradient(ellipse at center, #1d5b5e, var(--bg) 69%);
+  color: var(--fg);
+  font-family: Vazirmatn, system-ui, sans-serif;
+  direction: rtl;
+}
+
+.loading-game strong {
+  font-size: clamp(2.4rem, 11vw, 4rem);
+}
+
+.loading-game span {
+  color: var(--muted);
 }
