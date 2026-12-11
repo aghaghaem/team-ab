@@ -397,10 +397,9 @@ export class AbpariScene extends Phaser.Scene {
     const heroHeight = Math.min(140, height * 0.3, width * 0.19 * (26 / 20));
     if (heroHeight < 78) return;
 
-    const hero = this.add.image(left + 26 + (heroHeight * 20) / 26 / 2, floorTop + 34, 'char-mirab');
+    const hero = this.add.image(left + 26 + (heroHeight * 20) / 26 / 2, floorTop + 34, 'char-abpari');
     hero.setDisplaySize((heroHeight * 20) / 26, heroHeight);
     hero.setOrigin(0.5, 1);
-    hero.setTint(0xc0a6e8);
     this.root.add(hero);
 
     this.tweens.add({
@@ -617,10 +616,9 @@ export class AbpariScene extends Phaser.Scene {
     card.add(title);
 
     const figureHeight = Math.min(150, cardHeight * 0.34);
-    const figure = this.add.image(0, -cardHeight / 2 + 74, 'char-mirab');
+    const figure = this.add.image(0, -cardHeight / 2 + 74, 'char-abpari');
     figure.setDisplaySize(figureHeight * (20 / 26), figureHeight);
     figure.setOrigin(0.5, 0);
-    figure.setTint(0xc0a6e8);
     card.add(figure);
 
     const about = label(this, 'ساعت شنی حاضرِه! بیا آزمایشش کنیم چطور کمتر آب مصرف کنیم.', {

@@ -366,10 +366,9 @@ export class GardenScene extends Phaser.Scene {
     if (heroHeight < 64) return;
 
     const heroWidth = (heroHeight * 20) / 26;
-    const hero = this.add.image(left + 24 + heroWidth / 2, top + height * 0.92, 'char-mirab');
+    const hero = this.add.image(left + 24 + heroWidth / 2, top + height * 0.92, 'char-abino');
     hero.setDisplaySize(heroWidth, heroHeight);
     hero.setOrigin(0.5, 1);
-    hero.setTint(0x9fd6c8);
     this.root.add(hero);
 
     this.tweens.add({
@@ -628,10 +627,9 @@ export class GardenScene extends Phaser.Scene {
     card.add(title);
 
     const figureHeight = Math.min(150, cardHeight * 0.34);
-    const figure = this.add.image(0, -cardHeight / 2 + 74, 'char-mirab');
+    const figure = this.add.image(0, -cardHeight / 2 + 74, 'char-abino');
     figure.setDisplaySize(figureHeight * (20 / 26), figureHeight);
     figure.setOrigin(0.5, 0);
-    figure.setTint(0x9fd6c8);
     card.add(figure);
 
     const about = label(this, 'من عاشق سؤال پرسیدنم! بیا رازهای آب را کشف کنیم.', {

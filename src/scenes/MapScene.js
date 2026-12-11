@@ -13,13 +13,6 @@ import {
 import { STAGES, FINALE, TEAM, isUnlocked, isGoldenTeam } from '../game/stages.js';
 import { loadProgress, resetProgress } from '../game/state.js';
 
-/// The three members whose art is the same droplet get a colour of their own.
-const TINTS = {
-  abyar: 0xa8e0c0,
-  abpari: 0xc0a6e8,
-  abino: 0x9fd6c8
-};
-
 export class MapScene extends Phaser.Scene {
   constructor() {
     super('Map');
@@ -390,8 +383,6 @@ export class MapScene extends Phaser.Scene {
         const figure = this.add.image(x, y, keeper.texture);
         figure.setDisplaySize(width, height);
         figure.setOrigin(0.5, 1);
-        const tint = TINTS[stage.keeper];
-        if (tint) figure.setTint(tint);
         this.root.add(figure);
 
         this.tweens.add({

@@ -20,21 +20,21 @@ export const TEAM = {
     id: 'abyar',
     name: 'آب‌یار',
     about: 'شیر چکه می‌کنه یا جایی نشتی داره؟ آچارم آماده‌ست، بریم سراغش!',
-    texture: 'char-mirab',
+    texture: 'char-abyar',
     color: 0x3f9a5a
   },
   abpari: {
     id: 'abpari',
     name: 'آب‌پری',
     about: 'ساعت شنی حاضرِه! بیا آزمایشش کنیم چطور می‌شه کمتر آب مصرف کرد.',
-    texture: 'char-mirab',
+    texture: 'char-abpari',
     color: 0xa87fd6
   },
   abino: {
     id: 'abino',
     name: 'آبینو',
     about: 'من عاشق سؤال پرسیدنم! بیا با بازی رازهاش آب رو کشف کنیم.',
-    texture: 'char-mirab',
+    texture: 'char-abino',
     color: 0x2fa8a0
   }
 };

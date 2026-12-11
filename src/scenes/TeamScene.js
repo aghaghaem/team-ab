@@ -16,13 +16,6 @@ import { haptic } from '../game/feedback.js';
 
 const ORDER = ['mirab', 'ghatreban', 'abyar', 'abpari', 'abino'];
 
-// The three members whose art is the same droplet get a colour of their own.
-const TINTS = {
-  abyar: 0xa8e0c0,
-  abpari: 0xc0a6e8,
-  abino: 0x9fd6c8
-};
-
 // Reads a Persian intro out loud on the device: no audio file to load.
 function speak(text) {
   if (typeof window === 'undefined') return false;
@@ -55,9 +48,6 @@ export class TeamScene extends Phaser.Scene {
     super('Team');
   }
 
-  // The pictures of the characters are loaded and cut in the starting scene, so
-  // a character's own picture is used when it sits in assets/, and the drawn
-  // mascot stands in for it when there is no file.
   init() {
     this.progress = loadProgress();
     this.page = 0;
@@ -196,14 +186,6 @@ export class TeamScene extends Phaser.Scene {
     this.root.add(next);
   }
 
-  avatarTexture(memberId) {
-    // A picture the user put in assets/ is cut to the character alone and wins;
-    // a character without one shows the drawn mascot instead.
-    if (this.textures.exists(`char-${memberId}`)) return `char-${memberId}`;
-
-    return memberId === 'ghatreban' ? 'char-ghatreban' : 'char-mirab';
-  }
-
   paintCard(index, x, y, width, height) {
     const memberId = ORDER[index];
     const member = TEAM[memberId];
@@ -229,10 +211,9 @@ export class TeamScene extends Phaser.Scene {
     const avatarWidth = (avatarHeight * 20) / 26;
     const avatarX = width / 2 - avatarWidth / 2 - 24;
 
-    const avatar = this.add.image(avatarX, 2, this.avatarTexture(memberId));
+    const avatar = this.add.image(avatarX, 2, member.texture);
     avatar.setDisplaySize(avatarWidth, avatarHeight);
     if (!unlocked) avatar.setTint(0x9fb3c0);
-    else if (TINTS[memberId]) avatar.setTint(TINTS[memberId]);
     card.add(avatar);
 
     // Small motions on the two characters that carry a little tool with them.

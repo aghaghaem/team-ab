@@ -53,14 +53,6 @@ const PROBLEMS = [
   }
 ];
 
-const TINTS = {
-  mirab: null,
-  ghatreban: null,
-  abyar: 0xa8e0c0,
-  abpari: 0xc0a6e8,
-  abino: 0x9fd6c8
-};
-
 export class FestivalScene extends Phaser.Scene {
   constructor() {
     super('Festival');
@@ -281,8 +273,6 @@ export class FestivalScene extends Phaser.Scene {
     const avatar = this.add.image(0, -height * 0.12, member.texture);
     avatar.setDisplaySize(avatarWidth, avatarHeight);
     avatar.setOrigin(0.5, 0.5);
-    const tint = TINTS[memberId];
-    if (tint) avatar.setTint(tint);
     card.add(avatar);
 
     const name = label(this, member.name, {
@@ -556,8 +546,6 @@ export class FestivalScene extends Phaser.Scene {
       const avatarHeight = badgeSize * 0.9;
       const avatar = this.add.image(x, badgeTop + badgeSize / 2 + 8, member.texture);
       avatar.setDisplaySize((avatarHeight * 20) / 26, avatarHeight);
-      const tint = TINTS[memberId];
-      if (tint) avatar.setTint(tint);
       card.add(avatar);
     });
 

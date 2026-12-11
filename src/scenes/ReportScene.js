@@ -18,12 +18,6 @@ import { loadProgress } from '../game/state.js';
 
 const ORDER = ['mirab', 'ghatreban', 'abyar', 'abpari', 'abino'];
 
-const TINTS = {
-  abyar: 0xa8e0c0,
-  abpari: 0xc0a6e8,
-  abino: 0x9fd6c8
-};
-
 // The colour of the small medal a neighborhood earns when the child finished it
 // without a single wrong tap.
 const BRONZE = 0xb87333;
@@ -294,7 +288,6 @@ export class ReportScene extends Phaser.Scene {
       const avatar = this.add.image(x, memberY - 10, member.texture);
       avatar.setDisplaySize((avatarHeight * 20) / 26, avatarHeight);
       if (!free) avatar.setTint(0x9fb3c0);
-      else if (TINTS[memberId]) avatar.setTint(TINTS[memberId]);
       card.add(avatar);
 
       const name = label(this, member.name, {
