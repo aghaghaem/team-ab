@@ -27,6 +27,14 @@ import { TeamMatchesScene } from './scenes/TeamMatchesScene.js';
 import { RecordsScene } from './scenes/RecordsScene.js';
 import { themeValue } from './theme.js';
 
+// Phaser rasterizes its text onto a canvas when each scene opens.
+if (document.fonts) {
+  await Promise.race([
+    Promise.all([document.fonts.load('400 16px Vazirmatn'), document.fonts.load('700 16px Vazirmatn')]),
+    new Promise((resolve) => window.setTimeout(resolve, 1500))
+  ]).catch(() => {});
+}
+
 // On window so the running game can be inspected from outside the module graph.
 window.game = new Phaser.Game({
   type: Phaser.AUTO,

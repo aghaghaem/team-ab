@@ -32,5 +32,5 @@ export function applyNight() {
   const stage = document.getElementById('stage');
   if (!stage) return;
 
-  stage.style.filter = on ? 'invert(1) hue-rotate(180deg) saturate(0.92)' : '';
+  stage.style.filter = on ? 'brightness(0.72) saturate(0.86)' : '';
 }
