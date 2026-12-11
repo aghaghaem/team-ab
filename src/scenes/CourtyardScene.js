@@ -259,10 +259,9 @@ export class CourtyardScene extends Phaser.Scene {
     this.root.add(courtyard);
 
     if (showHero) {
-      const hero = this.add.image(left + 26 + heroWidth / 2, top + height - 4, 'char-mirab');
+      const hero = this.add.image(left + 26 + heroWidth / 2, top + height - 4, 'char-abyar');
       hero.setDisplaySize(heroWidth, heroHeight);
       hero.setOrigin(0.5, 1);
-      hero.setTint(0xa8e0c0);
       this.root.add(hero);
       this.tweens.add({
         targets: hero,
@@ -604,10 +603,9 @@ export class CourtyardScene extends Phaser.Scene {
     card.add(title);
 
     const figureHeight = Math.min(150, cardHeight * 0.34);
-    const figure = this.add.image(0, -cardHeight / 2 + 74, 'char-mirab');
+    const figure = this.add.image(0, -cardHeight / 2 + 74, 'char-abpari');
     figure.setDisplaySize(figureHeight * (20 / 26), figureHeight);
     figure.setOrigin(0.5, 0);
-    figure.setTint(0xc0a6e8);
     card.add(figure);
 
     const about = label(this, 'ساعت شنی حاضرِه! بیا آزمایشش کنیم.', {

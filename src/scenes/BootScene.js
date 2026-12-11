@@ -6,7 +6,8 @@ import { registerIcons } from '../icons.js';
 import { renderPixelArt } from '../core/PixelRenderer.js';
 import { MIRAB, GHATREBAN } from '../sprites/characters.js';
 import { createLogoTexture } from '../sprites/logo.js';
-import { cutPoster } from '../sprites/posters.js';
+import { setCharacterPortrait } from '../sprites/posters.js';
+import { TEAM } from '../game/stages.js';
 import { attachAudio, startMusic } from '../audio.js';
 import { applyNight } from '../night.js';
 
@@ -44,9 +45,6 @@ const ICONS = [
   'pencil'
 ];
 
-// The characters whose own pictures may sit in assets/ as <id>.png.
-const PHOTOS = ['mirab', 'ghatreban', 'abyar', 'abpari', 'abino'];
-
 export class BootScene extends Phaser.Scene {
   constructor() {
     super('Boot');
@@ -55,22 +53,21 @@ export class BootScene extends Phaser.Scene {
   preload() {
     registerIcons(this, ICONS, 96, '#ffffff');
 
-    // The characters' own pictures, when those files sit in assets/. A missing
-    // one is skipped and the drawn mascot stands in for it.
-    for (const id of PHOTOS) {
-      this.load.image(`photo-${id}`, `assets/${id}.png`);
+    for (const id of Object.keys(TEAM)) {
+      const portrait = new URL(`../sprites/${id}.webp`, import.meta.url);
+      this.load.image(`photo-${id}`, portrait.href);
     }
   }
 
   create() {
-    renderPixelArt(this, MIRAB.pixels, MIRAB.palette, 'char-mirab', 4);
-    renderPixelArt(this, GHATREBAN.pixels, GHATREBAN.palette, 'char-ghatreban', 4);
     createLogoTexture(this, 'logo-water', 256);
 
-    // A character's own picture takes the place of its drawn mascot on every
-    // screen; the drawn one is kept for every character without a picture.
-    for (const id of PHOTOS) {
-      cutPoster(this, `photo-${id}`, `char-${id}`);
+    // Keep every character texture available even if a portrait fails to load.
+    for (const { id, texture } of Object.values(TEAM)) {
+      if (setCharacterPortrait(this, `photo-${id}`, texture)) continue;
+
+      const fallback = id === 'ghatreban' ? GHATREBAN : MIRAB;
+      renderPixelArt(this, fallback.pixels, fallback.palette, texture);
     }
 
     // The browser only allows sound after the first touch or key press, so the
