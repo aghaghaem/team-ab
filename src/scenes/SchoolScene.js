@@ -17,6 +17,7 @@ import { DROPS_PER_TASK } from '../game/stages.js';
 import { loadProgress, saveProgress } from '../game/state.js';
 import { haptic } from '../game/feedback.js';
 import { startAmbient, stopAmbient } from '../audio.js';
+import { paintGlass } from '../ui/world.js';
 
 const TAPS = 8;
 const ROUNDS = 3;
@@ -97,7 +98,7 @@ export class SchoolScene extends Phaser.Scene {
     this.pill = null;
     this.tapViews = [];
 
-    this.root.add(paintSky(this, [0xf3fbff, 0xeaf7fd, 0xe0f2fb, 0xd6ecf8]));
+    this.root.add(paintSky(this));
 
     const bar = makeTopBar(this, {
       title: 'مدرسه',
@@ -109,8 +110,8 @@ export class SchoolScene extends Phaser.Scene {
 
     // --- the speech bubble with Ghatreban's mission ---
     const bubbleTop = compact ? 68 : 74;
-    const bubbleWidth = w - 28;
-    const bubbleRight = w - 20;
+    const bubbleWidth = Math.min(w - 26, 900);
+    const bubbleRight = (w + bubbleWidth) / 2;
 
     const ask = this.finished
       ? 'همهٔ شیرهای چکه‌کننده را بستیم! حالا آب مدرسه هدر نمی‌رود.'
@@ -120,7 +121,7 @@ export class SchoolScene extends Phaser.Scene {
       size: compact ? 14 : 16,
       wrap: bubbleWidth - 52
     });
-    askText.setPosition(bubbleRight, bubbleTop + (compact ? 38 : 44));
+    askText.setPosition(bubbleRight - 14, bubbleTop + (compact ? 38 : 44));
     this.mission = askText;
 
     const bubbleHeight = Math.max(compact ? 82 : 96, askText.height + (compact ? 54 : 66));
@@ -137,7 +138,7 @@ export class SchoolScene extends Phaser.Scene {
       color: COLORS.teal,
       bold: true
     }).setOrigin(1, 0);
-    speaker.setPosition(bubbleRight, bubbleTop + (compact ? 12 : 16));
+    speaker.setPosition(bubbleRight - 14, bubbleTop + (compact ? 12 : 16));
     this.root.add(speaker);
     this.root.add(askText);
 
@@ -156,21 +157,23 @@ export class SchoolScene extends Phaser.Scene {
 
     const hintText = label(this, this.hint, {
       size: compact ? 12 : 13,
-      color: COLORS.red,
+      color: COLORS.paper,
+      stroke: COLORS.deep,
       align: 'right',
       wrap: w - 56
     }).setOrigin(1, 0);
-    hintText.setPosition(w - 26, bubbleBottom + (compact ? 4 : 8));
+    hintText.setPosition(bubbleRight - 14, bubbleBottom + (compact ? 4 : 8));
     this.root.add(hintText);
     this.hintText = hintText;
 
     // --- three droplets showing how much of the mission is done ---
     const dotsY = bubbleBottom + (compact ? 30 : 46);
+    this.root.add(panel(this, 110, 31, 15, COLORS.deep, 0.94).setPosition(w / 2, dotsY));
     for (let index = 0; index < ROUNDS; index++) {
       const done = index < this.round || this.finished;
       const drop = this.add.image(w / 2 + (index - 1) * 32, dotsY, 'icon-droplet');
       drop.setDisplaySize(compact ? 22 : 26, compact ? 22 : 26);
-      drop.setTint(done ? COLORS.teal : COLORS.gray);
+      drop.setTint(done ? COLORS.sky : COLORS.paper);
       drop.setAlpha(done ? 1 : 0.55);
       this.root.add(drop);
     }
@@ -207,16 +210,19 @@ export class SchoolScene extends Phaser.Scene {
 
     // --- eight taps in the washroom ---
     const tapsTop = rowTop + meterHeight + (compact ? 10 : 20);
-    const tapsBottom = h - 12;
+    const tapsBottom = h - 17;
     const rows = (tapsBottom - tapsTop) / 2 >= 110 ? 2 : 1;
     const columns = TAPS / rows;
-    const cellWidth = (w - 24) / columns;
+    const playWidth = Math.min(w - 24, 940);
+    const playLeft = (w - playWidth) / 2;
+    const cellWidth = playWidth / columns;
     const cellHeight = (tapsBottom - tapsTop) / rows;
+    this.root.add(paintGlass(this, playLeft, tapsTop, playWidth, tapsBottom - tapsTop, 22, 0.39));
 
     for (let index = 0; index < TAPS; index++) {
       const column = index % columns;
       const row = Math.floor(index / columns);
-      const x = 12 + cellWidth * (column + 0.5);
+      const x = playLeft + cellWidth * (column + 0.5);
       const y = tapsTop + cellHeight * (row + 0.5);
       const scale = Math.min(cellWidth / 96, cellHeight / 176, 1.15);
 

@@ -17,6 +17,7 @@ import { DROPS_PER_TASK } from '../game/stages.js';
 import { loadProgress, saveProgress } from '../game/state.js';
 import { haptic } from '../game/feedback.js';
 import { startAmbient, stopAmbient } from '../audio.js';
+import { paintGlass } from '../ui/world.js';
 
 const ROUNDS = 3;
 const MARKS = 3;
@@ -104,7 +105,7 @@ export class CourtyardScene extends Phaser.Scene {
     this.walked = -1;
     this.toolIndex = -1;
 
-    this.root.add(paintSky(this, [0xf7fdf6, 0xeffaf0, 0xe8f7ea, 0xdff3e3]));
+    this.root.add(paintSky(this));
 
     const bar = makeTopBar(this, {
       title: 'حیاط محله',
@@ -116,8 +117,8 @@ export class CourtyardScene extends Phaser.Scene {
 
     // --- the speech bubble: what آب‌یار asks for next ---
     const bubbleTop = compact ? 66 : 74;
-    const bubbleWidth = w - 28;
-    const bubbleRight = w - 20;
+    const bubbleWidth = Math.min(w - 26, 900);
+    const bubbleRight = (w + bubbleWidth) / 2;
 
     let ask;
     if (this.finished) {
@@ -132,7 +133,7 @@ export class CourtyardScene extends Phaser.Scene {
       size: compact ? 13 : 16,
       wrap: bubbleWidth - 52
     });
-    askText.setPosition(bubbleRight, bubbleTop + (compact ? 36 : 44));
+    askText.setPosition(bubbleRight - 14, bubbleTop + (compact ? 36 : 44));
     this.mission = askText;
 
     const bubbleHeight = Math.max(compact ? 76 : 92, askText.height + (compact ? 48 : 64));
@@ -149,7 +150,7 @@ export class CourtyardScene extends Phaser.Scene {
       color: COLORS.teal,
       bold: true
     }).setOrigin(1, 0);
-    speaker.setPosition(bubbleRight, bubbleTop + (compact ? 10 : 16));
+    speaker.setPosition(bubbleRight - 14, bubbleTop + (compact ? 10 : 16));
     this.root.add(speaker);
     this.root.add(askText);
 
@@ -168,21 +169,23 @@ export class CourtyardScene extends Phaser.Scene {
 
     const hintText = label(this, this.hint, {
       size: compact ? 12 : 13,
-      color: COLORS.red,
+      color: COLORS.paper,
+      stroke: COLORS.deep,
       align: 'right',
       wrap: w - 56
     }).setOrigin(1, 0);
-    hintText.setPosition(w - 26, bubbleBottom + (compact ? 4 : 8));
+    hintText.setPosition(bubbleRight - 14, bubbleBottom + (compact ? 4 : 8));
     this.root.add(hintText);
     this.hintText = hintText;
 
     // --- three droplets showing how much of the mission is done ---
     const dotsY = bubbleBottom + (compact ? 26 : 42);
+    this.root.add(panel(this, 110, 31, 15, COLORS.deep, 0.94).setPosition(w / 2, dotsY));
     for (let index = 0; index < ROUNDS; index++) {
       const done = index < this.round || this.finished;
       const drop = this.add.image(w / 2 + (index - 1) * 32, dotsY, 'icon-droplet');
       drop.setDisplaySize(compact ? 22 : 26, compact ? 22 : 26);
-      drop.setTint(done ? COLORS.teal : COLORS.gray);
+      drop.setTint(done ? COLORS.sky : COLORS.paper);
       drop.setAlpha(done ? 1 : 0.55);
       this.root.add(drop);
     }
@@ -192,8 +195,8 @@ export class CourtyardScene extends Phaser.Scene {
     const panelTop = dotsY + (compact ? 16 : 22);
     const panelBottom = h - 14 - toolboxHeight - 10;
     const panelHeight = Math.max(90, panelBottom - panelTop);
-    const panelLeft = 12;
-    const panelWidth = w - 24;
+    const panelWidth = Math.min(w - 24, 940);
+    const panelLeft = (w - panelWidth) / 2;
 
     this.paintCourtyard(panelLeft, panelTop, panelWidth, panelHeight);
 
@@ -216,26 +219,9 @@ export class CourtyardScene extends Phaser.Scene {
     const groundTop = wallBottom;
     const groundHeight = top + height - wallBottom;
 
-    const courtyard = this.add.graphics();
-
-    courtyard.fillStyle(0xfdf4e3, 1);
-    courtyard.fillRoundedRect(left, top, width, height, 20);
-
-    courtyard.lineStyle(1, 0xf0e2c8, 1);
-    for (let y = top + 24; y < wallBottom; y += 24) {
-      courtyard.beginPath();
-      courtyard.moveTo(left + 6, y);
-      courtyard.lineTo(left + width - 6, y);
-      courtyard.strokePath();
-    }
-
-    courtyard.fillStyle(0xdcefd2, 1);
-    courtyard.fillRoundedRect(left, groundTop, width, groundHeight, {
-      tl: 0,
-      tr: 0,
-      bl: 20,
-      br: 20
-    });
+    const courtyard = paintGlass(this, left, top, width, height, 20, 0.47);
+    courtyard.fillStyle(0xc19664, 0.55);
+    courtyard.fillRoundedRect(left + 5, groundTop, width - 10, groundHeight - 5, 14);
 
     // آب‌یار stands at the left of the courtyard while the pipe is repaired,
     // so the pipe starts after him and the patches stay clear of his feet

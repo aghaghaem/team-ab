@@ -10,6 +10,7 @@ import {
   makeButton,
   makeTopBar,
   missionText,
+  paintSky,
   panel,
   toPersian
 } from '../ui/ui.js';
@@ -17,6 +18,7 @@ import { DROPS_PER_TASK } from '../game/stages.js';
 import { loadProgress, saveProgress } from '../game/state.js';
 import { haptic } from '../game/feedback.js';
 import { startAmbient, stopAmbient } from '../audio.js';
+import { paintGlass } from '../ui/world.js';
 
 const ROUNDS = [
   {
@@ -92,6 +94,7 @@ export class MirabScene extends Phaser.Scene {
     this.hintText = null;
     this.pill = null;
     this.foam = [];
+    this.root.add(paintSky(this));
 
     const bar = makeTopBar(this, {
       title: 'خانهٔ محله',
@@ -104,8 +107,8 @@ export class MirabScene extends Phaser.Scene {
     // --- the speech bubble with the mission ---
     const barBottom = 68;
     const bubbleTop = barBottom + 6;
-    const bubbleWidth = w - 28;
-    const bubbleRight = w - 20;
+    const bubbleWidth = Math.min(w - 26, 900);
+    const bubbleRight = (w + bubbleWidth) / 2;
 
     const ask = this.finished
       ? 'همهٔ کارها را درست انجام دادی! خانهٔ محله حل شد.'
@@ -115,7 +118,7 @@ export class MirabScene extends Phaser.Scene {
       size: 16,
       wrap: bubbleWidth - 52
     });
-    askText.setPosition(bubbleRight, bubbleTop + 44);
+    askText.setPosition(bubbleRight - 14, bubbleTop + 44);
     this.mission = askText;
 
     const bubbleHeight = Math.max(94, askText.height + 66);
@@ -132,7 +135,7 @@ export class MirabScene extends Phaser.Scene {
       color: COLORS.teal,
       bold: true
     }).setOrigin(1, 0);
-    speaker.setPosition(bubbleRight, bubbleTop + 16);
+    speaker.setPosition(bubbleRight - 14, bubbleTop + 16);
     this.root.add(speaker);
     this.root.add(askText);
 
@@ -146,87 +149,75 @@ export class MirabScene extends Phaser.Scene {
     // --- the hint Mir'ab gives after a wrong tap ---
     const hintText = label(this, this.hint, {
       size: 13,
-      color: COLORS.red,
+      color: COLORS.paper,
+      stroke: COLORS.deep,
       align: 'right',
       wrap: w - 56
     }).setOrigin(1, 0);
-    hintText.setPosition(w - 26, bubbleBottom + 8);
+    hintText.setPosition(bubbleRight - 14, bubbleBottom + 8);
     this.root.add(hintText);
     this.hintText = hintText;
 
     // --- three droplets showing how much of the mission is done ---
     const dotsY = bubbleBottom + 46;
+    this.root.add(panel(this, 110, 31, 15, COLORS.deep, 0.94).setPosition(w / 2, dotsY));
     for (let index = 0; index < ROUNDS.length; index++) {
       const done = index < this.round || this.finished;
       const drop = this.add.image(w / 2 + (index - 1) * 32, dotsY, 'icon-droplet');
       drop.setDisplaySize(26, 26);
-      drop.setTint(done ? COLORS.teal : COLORS.gray);
+      drop.setTint(done ? COLORS.sky : COLORS.paper);
       drop.setAlpha(done ? 1 : 0.55);
       this.root.add(drop);
     }
 
-    const counterTop = Math.max(dotsY + 96, h - 168);
+    const playWidth = Math.min(w - 26, 940);
+    const left = (w - playWidth) / 2;
+    const right = left + playWidth;
+    const counterTop = Math.min(h - 59, Math.max(dotsY + 76, h - Math.min(174, h * 0.21)));
 
-    this.paintKitchen(w, h, counterTop);
-    this.paintFaucet(w, counterTop);
-    this.paintDishes(w, counterTop);
-    this.paintHero(w, h, counterTop);
+    this.paintKitchen(left, playWidth, h, counterTop);
+    this.paintFaucet(right, counterTop);
+    this.paintDishes(left, playWidth, counterTop);
+    this.paintHero(left, playWidth, h);
 
     this.applyWater();
   }
 
-  paintKitchen(w, h, counterTop) {
+  paintKitchen(left, width, h, counterTop) {
+    const workingArea = paintGlass(this, left, Math.max(12, counterTop - 124), width, h - counterTop + 102, 24, 0.39);
+    this.root.add(workingArea);
     const kitchen = this.add.graphics();
-
-    kitchen.fillStyle(0xf3fbfe, 1);
-    kitchen.fillRect(0, 0, w, counterTop);
-
-    kitchen.lineStyle(1, 0xffffff, 0.85);
-    for (let x = 0; x <= w; x += 48) {
-      kitchen.beginPath();
-      kitchen.moveTo(x, 0);
-      kitchen.lineTo(x, counterTop);
-      kitchen.strokePath();
-    }
-
-    kitchen.fillStyle(0xdae8ef, 1);
-    kitchen.fillRect(0, counterTop, w, h - counterTop);
-
-    // the counter the dishes stand on
-    const left = 10;
-    const right = w - 10;
-    kitchen.fillStyle(0x6f8592, 0.25);
-    kitchen.fillRoundedRect(left, counterTop + 6, right - left, h - counterTop - 4, 18);
-    kitchen.fillStyle(0xf6e7c6, 1);
-    kitchen.fillRoundedRect(left, counterTop, right - left, h - counterTop - 14, 18);
-    kitchen.fillStyle(0xe8d5ab, 1);
-    kitchen.fillRoundedRect(left, counterTop, right - left, 16, 18);
-
-    this.root.addAt(kitchen, 0);
+    kitchen.fillStyle(0x72583e, 1);
+    kitchen.fillRoundedRect(left + 8, counterTop + 5, width - 16, h - counterTop - 24, 18);
+    kitchen.fillStyle(0xd2ab76, 1);
+    kitchen.fillRoundedRect(left + 8, counterTop, width - 16, 26, 12);
+    kitchen.fillStyle(0xffe6bc, 0.92);
+    kitchen.fillRoundedRect(left + 12, counterTop, width - 24, 9, 5);
+    this.root.add(kitchen);
   }
 
-  paintFaucet(w, counterTop) {
-    const baseX = w - 64;
+  paintFaucet(right, counterTop) {
+    const baseX = right - 54;
     const top = counterTop - 96;
 
     const faucet = this.add.container(0, 0);
 
     // the handle the player turns, which shows whether the water is on
     this.handle = this.add.graphics();
-    this.handle.fillStyle(0x8fa6b5, 1);
+    this.handle.fillStyle(0xb4793b, 1);
     this.handle.fillRoundedRect(baseX - 9, top, 18, counterTop - top - 8, 6);
-    this.handle.fillStyle(0xc7d8e2, 1);
+    this.handle.fillStyle(0xf5c780, 1);
     this.handle.fillRoundedRect(baseX - 9, top, 7, counterTop - top - 8, 4);
-    this.handle.fillStyle(0x8fa6b5, 1);
+    this.handle.fillStyle(0xc18a50, 1);
     this.handle.fillRoundedRect(baseX - 58, top, 58, 18, 8);
-    this.handle.fillStyle(0x6f8592, 1);
+    this.handle.fillStyle(0x80552f, 1);
     this.handle.fillRoundedRect(baseX - 16, counterTop - 14, 32, 16, 6);
     faucet.add(this.handle);
 
     // the lever itself: it leans one way when the water runs and the other when
     // it is closed, so the tap reads even without the stream
     const lever = this.add.graphics();
-    lever.fillStyle(COLORS.teal, 1);
+    lever.fillStyle(COLORS.sky, 1);
     lever.fillRoundedRect(-6, -22, 12, 44, 6);
     lever.fillStyle(COLORS.white, 0.7);
     lever.fillRoundedRect(-6, -22, 4, 44, 2);
@@ -244,7 +235,7 @@ export class MirabScene extends Phaser.Scene {
     for (let index = 0; index < 4; index++) {
       const drop = this.add.image(0, 0, 'icon-droplet');
       drop.setDisplaySize(13, 17);
-      drop.setTint(0x4fc0e8);
+      drop.setTint(COLORS.sky);
       drop.setAlpha(0.85);
       this.stream.add(drop);
       this.tweens.add({
@@ -271,11 +262,24 @@ export class MirabScene extends Phaser.Scene {
     zone.setInteractive({ useHandCursor: true });
     zone.on('pointerup', () => this.toggleFaucet());
     this.root.add(zone);
+
+    const control = makeButton(this, {
+      width: 112,
+      height: 34,
+      radius: 14,
+      text: this.waterOn ? 'بستن شیر' : 'باز کردن شیر',
+      bg: COLORS.sky,
+      fg: COLORS.deep,
+      size: 13,
+      onTap: () => this.toggleFaucet()
+    });
+    control.setPosition(baseX - 18, top - 31);
+    this.root.add(control);
   }
 
-  paintDishes(w, counterTop) {
-    const start = Math.max(w * 0.36, 132);
-    const end = w - 92;
+  paintDishes(left, width, counterTop) {
+    const start = left + width * 0.36;
+    const end = left + width - 67;
     const step = (end - start) / (PLATES - 1);
 
     for (let index = 0; index < PLATES; index++) {
@@ -283,10 +287,14 @@ export class MirabScene extends Phaser.Scene {
       const y = counterTop - 4;
 
       const plate = this.add.graphics();
+      plate.fillStyle(0x253e47, 0.5);
+      plate.fillEllipse(x, y + 6, 57, 16);
       plate.fillStyle(0xffffff, 1);
-      plate.fillEllipse(x, y, 54, 16);
+      plate.fillEllipse(x, y, 55, 20);
       plate.fillStyle(0xdfeaf2, 1);
-      plate.fillEllipse(x, y + 2, 38, 9);
+      plate.fillEllipse(x, y + 1, 39, 11);
+      plate.lineStyle(1, 0x287a82, 0.65);
+      plate.strokeEllipse(x, y, 48, 16);
       this.root.add(plate);
 
       const foam = this.add.container(x, y - 12);
@@ -311,12 +319,13 @@ export class MirabScene extends Phaser.Scene {
     }
   }
 
-  paintHero(w, h, counterTop) {
-    const height = Math.min(200, h * 0.24, w * 0.34 * (26 / 20));
+  paintHero(left, width, h) {
+    const height = Math.min(174, h * 0.21, width * 0.31 * (26 / 20));
     if (height < 70) return;
 
-    const hero = this.add.image(56, h - 6, 'char-mirab');
-    hero.setDisplaySize(height * (20 / 26), height);
+    const heroWidth = height * (20 / 26);
+    const hero = this.add.image(left + 16 + heroWidth / 2, h - 25, 'char-mirab');
+    hero.setDisplaySize(heroWidth, height);
     hero.setOrigin(0.5, 1);
     this.root.add(hero);
 

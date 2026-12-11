@@ -6,6 +6,8 @@ import { isChallengeDone } from '../game/challenge.js';
 import { attachAudio, soundOn, setSoundOn } from '../audio.js';
 import { autoReadOn, setAutoRead } from '../speech.js';
 import { nightOn, setNight } from '../night.js';
+import { loadProgress } from '../game/state.js';
+import { paintGlass } from '../ui/world.js';
 
 export class HomeScene extends Phaser.Scene {
   constructor() {
@@ -34,97 +36,68 @@ export class HomeScene extends Phaser.Scene {
 
   build() {
     const { width: w, height: h } = this.scale.gameSize;
-    // A wide, short panel gets a smaller header so the buttons stay in view.
-    const compact = h < 520;
+    const wide = w >= 740 && w / h >= 1.12;
+    const compact = h < 580;
 
     this.tweens.killAll();
     if (this.root) this.root.destroy(true);
     this.root = this.add.container(0, 0);
-
     this.root.add(paintSky(this));
 
-    // The company mark, with the game's name beneath it.
-    const logoSize = compact ? Math.min(56, w * 0.14) : Math.min(88, Math.max(56, w * 0.17));
-    const logoTop = compact ? 12 : 22;
-    const logo = this.add.image(w / 2, logoTop + logoSize / 2, 'logo-water');
-    logo.setDisplaySize(logoSize, logoSize);
-    this.root.add(logo);
-
-    const company = label(this, 'آب منطقه‌ای خراسان رضوی', {
-      size: compact ? 10 : 12,
-      color: COLORS.muted
-    }).setOrigin(0.5, 0);
-    company.setPosition(w / 2, logoTop + logoSize + (compact ? 4 : 8));
-    this.root.add(company);
-
-    let heading = company.y + company.height;
-
-    if (!compact) {
-      const site = label(this, 'khrw.ir', {
-        size: 11,
-        color: COLORS.gray
-      }).setOrigin(0.5, 0);
-      site.setPosition(w / 2, company.y + company.height + 2);
-      this.root.add(site);
-      heading = site.y + site.height;
-    }
-
-    const title = label(this, 'تیم آب', {
-      size: compact ? Math.min(30, w * 0.09) : Math.min(48, Math.max(30, w * 0.12)),
-      color: COLORS.deep,
-      bold: true
-    }).setOrigin(0.5, 0);
-    title.setPosition(w / 2, heading + (compact ? 8 : 12));
-    this.root.add(title);
-
-    const subtitle = label(this, 'مأموریت محله‌های مشهد', {
-      size: compact ? 14 : 17,
-      color: COLORS.teal,
-      bold: true
-    }).setOrigin(0.5, 0);
-    subtitle.setPosition(w / 2, title.y + title.height + 2);
-    this.root.add(subtitle);
-
-    // The buttons sit inside the view, clear of the phone's own bottom edge.
-    const bottomInset = compact ? 18 : 34;
-    const gap = compact ? 8 : 12;
-    const shareHeight = 40;
-    const buttonWidth = Math.min(w - 52, 360);
-    const primaryHeight = compact ? 52 : 62;
-    const secondaryHeight = compact ? 46 : 54;
-    const shareY = h - bottomInset - shareHeight / 2;
+    const center = wide ? w * 0.735 : w / 2;
+    const panelWidth = wide ? Math.min(460, w * 0.43) : Math.min(w - 28, 430);
+    const buttonWidth = panelWidth - (compact ? 26 : 40);
+    const gap = compact ? 8 : 11;
+    const shareHeight = compact ? 36 : 42;
+    const primaryHeight = compact ? 50 : 60;
+    const secondaryHeight = compact ? 44 : 52;
+    const shareY = wide ? Math.min(h - 30, h / 2 + (compact ? 116 : 180)) : h - 58;
     const secondaryY = shareY - shareHeight / 2 - gap - secondaryHeight / 2;
     const primaryY = secondaryY - secondaryHeight / 2 - gap - primaryHeight / 2;
+    const brandY = wide ? primaryY - (compact ? 114 : 162) : compact ? 78 : 97;
+    const titleY = brandY + (compact ? 40 : 61);
+    const subtitleY = titleY + (compact ? 35 : 52);
+    const panelTop = wide ? brandY - 24 : primaryY - primaryHeight / 2 - 13;
+    const panelBottom = shareY + shareHeight / 2 + 12;
 
-    // Mir'ab fills the room left between the title and the buttons.
-    const space = primaryY - primaryHeight / 2 - gap - (subtitle.y + subtitle.height);
-    const heroHeight = Math.min(200, space, h * 0.26);
-
-    if (heroHeight > 70) {
-      const hero = this.add.image(w / 2, primaryY - primaryHeight / 2 - gap, 'char-mirab');
-      hero.setDisplaySize(heroHeight * (20 / 26), heroHeight);
-      hero.setOrigin(0.5, 1);
-      this.root.add(hero);
-      this.tweens.add({
-        targets: hero,
-        y: hero.y - 8,
-        duration: 1500,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.inOut'
-      });
+    const heroTop = wide ? 76 : subtitleY + 27;
+    const heroBottom = wide ? h - 58 : panelTop - 16;
+    const heroHeight = Math.min(wide ? 440 : 300, heroBottom - heroTop, w * (wide ? 0.34 : 0.64));
+    if (heroHeight >= 72) {
+      this.paintPortrait(wide ? w * 0.264 : w / 2, (heroTop + heroBottom) / 2, heroHeight);
     }
 
+    this.root.add(paintGlass(this, center - panelWidth / 2, panelTop, panelWidth, panelBottom - panelTop, 27, 0.94));
+
+    const logo = this.add.image(center + 105, brandY, 'logo-water').setDisplaySize(30, 30);
+    const company = label(this, 'آب منطقه‌ای خراسان رضوی', {
+      size: compact ? 12 : 14,
+      color: COLORS.paper
+    }).setOrigin(0.5).setPosition(center - 12, brandY);
+    const title = label(this, 'تیم آب', {
+      size: compact ? 40 : 70,
+      color: COLORS.paper,
+      bold: true
+    }).setOrigin(0.5).setPosition(center, titleY);
+    const subtitle = label(this, 'مأموریت محله‌های مشهد', {
+      size: compact ? 15 : 21,
+      color: COLORS.sky,
+      bold: true
+    }).setOrigin(0.5).setPosition(center, subtitleY);
+    this.root.add([logo, company, title, subtitle]);
+
+    const progress = loadProgress();
     const primary = makeButton(this, {
       width: buttonWidth,
       height: primaryHeight,
-      text: 'ادامه بازی',
+      text: progress.drops || progress.done.length ? 'ادامهٔ مأموریت' : 'شروع مأموریت',
       icon: 'droplet',
-      bg: COLORS.teal,
-      size: compact ? 20 : 23,
+      bg: COLORS.sky,
+      fg: COLORS.deep,
+      size: compact ? 19 : 23,
       onTap: () => this.openMap()
     });
-    primary.setPosition(w / 2, primaryY);
+    primary.setPosition(center, primaryY);
     this.root.add(primary);
 
     const half = (buttonWidth - 12) / 2;
@@ -132,12 +105,12 @@ export class HomeScene extends Phaser.Scene {
       width: half,
       height: secondaryHeight,
       text: 'تیم من',
-      bg: COLORS.white,
-      fg: COLORS.deep,
+      bg: COLORS.deep,
+      fg: COLORS.paper,
       size: compact ? 16 : 18,
       onTap: () => this.scene.start('Team')
     });
-    team.setPosition(w / 2 + half / 2 + 6, secondaryY);
+    team.setPosition(center + half / 2 + 6, secondaryY);
     this.root.add(team);
 
     // Today's challenge says on its own button whether it is already done.
@@ -145,12 +118,12 @@ export class HomeScene extends Phaser.Scene {
     const challenge = makeButton(this, {
       width: half,
       height: secondaryHeight,
-      text: challengeDone ? 'چالش امروز\nانجام شد' : 'چالش امروز',
+      text: challengeDone ? 'چالش امروز ✓' : 'چالش هفت‌روزه',
       bg: challengeDone ? COLORS.green : COLORS.deep,
       size: challengeDone ? (compact ? 13 : 15) : compact ? 16 : 18,
       onTap: () => this.scene.start('Challenge')
     });
-    challenge.setPosition(w / 2 - half / 2 - 6, secondaryY);
+    challenge.setPosition(center - half / 2 - 6, secondaryY);
     this.root.add(challenge);
 
     // The small way to pass the game on to a friend.
@@ -159,18 +132,35 @@ export class HomeScene extends Phaser.Scene {
       height: shareHeight,
       radius: shareHeight / 2,
       text: 'به دوستانت بگو',
-      bg: COLORS.white,
-      fg: COLORS.deep,
+      bg: COLORS.deep,
+      fg: COLORS.paper,
       size: 14,
       onTap: () => this.shareGame()
     });
-    share.setPosition(w / 2, shareY);
+    share.setPosition(center, shareY);
     this.root.add(share);
+
+    const signature = label(this, 'GH.MORADI', { size: 11, color: COLORS.sand }).setOrigin(0, 1);
+    signature.setPosition(18, h - 10);
+    this.root.add(signature);
 
     this.paintSoundButton();
     this.paintAutoReadButton();
     this.paintFinishButton(w);
     this.paintNightButton(w);
+  }
+
+  paintPortrait(x, y, height) {
+    const width = height * (20 / 26);
+    const frame = this.add.container(x, y);
+    frame.add(paintGlass(this, -width / 2 - 9, -height / 2 - 9, width + 18, height + 18, 30, 0.91));
+    const hero = this.add.image(0, 0, 'char-mirab').setDisplaySize(width, height);
+    frame.add(hero);
+    this.root.add(frame);
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.tweens.add({ targets: frame, y: y - 5, duration: 2100, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    }
   }
 
   // The moon: the whole game takes dark, calm colours, and the choice stays
