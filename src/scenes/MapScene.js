@@ -209,7 +209,7 @@ export class MapScene extends Phaser.Scene {
           nameSize: 15,
           nameX: direction * 40,
           nameY: 0,
-          nameOriginX: direction === -1 ? 0 : 1,
+          nameOriginX: direction === -1 ? 1 : 0,
           nameOriginY: 0.5,
           wrap: 0,
           side: direction
@@ -376,8 +376,7 @@ export class MapScene extends Phaser.Scene {
         const tall = stop.nameOriginY === 0.5;
         const height = tall ? 46 : 40;
         const width = (height * 20) / 26;
-        const outer = stop.nameOriginX === 0 ? -1 : 1;
-        const x = tall ? stop.x + outer * (stop.radius + 16) : stop.x;
+        const x = tall ? stop.x - stop.side * (stop.radius + 16) : stop.x;
         const y = tall ? stop.y + stop.radius + 10 : stop.y - stop.radius - 6;
 
         const figure = this.add.image(x, y, keeper.texture);

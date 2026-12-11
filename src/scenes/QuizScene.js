@@ -354,10 +354,7 @@ export class QuizScene extends Phaser.Scene {
     pen.setTint(COLORS.teal);
     pencil.add(pen);
 
-    pencil.setInteractive(
-      new Phaser.Geom.Rectangle(-17, -17, 34, 34),
-      Phaser.Geom.Rectangle.Contains
-    );
+    pencil.setSize(34, 34).setInteractive({ useHandCursor: true });
     pencil.on('pointerup', () => this.openRename());
     card.add(pencil);
 
