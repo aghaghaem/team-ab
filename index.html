@@ -1,12 +1,22 @@
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>تیم آب</title>
-<link rel="stylesheet" href="styles/main.css">
-
-<div id="stage"></div>
-
-<!-- Phaser is a classic script, not a module: it defines the global `Phaser`.
-     Classic scripts run before module scripts, which are deferred, so main.js
-     can rely on `Phaser` already existing without importing anything. -->
-<script src="vendor/phaser.min.js"></script>
-<script type="module" src="src/main.js"></script>
+<!doctype html>
+<html lang="fa">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0c3038">
+    <meta name="description" content="بازی تیم آب، مأموریت محله‌های مشهد برای یادگیری صرفه‌جویی آب">
+    <title>تیم آب | مأموریت محله‌های مشهد</title>
+    <link rel="preload" href="styles/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles/main.css">
+  </head>
+  <body>
+    <main id="stage" aria-label="بازی تیم آب">
+      <div class="loading-game" role="status">
+        <strong>تیم آب</strong>
+        <span>در حال آماده‌سازی بازی…</span>
+      </div>
+    </main>
+    <script src="vendor/phaser.min.js"></script>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
